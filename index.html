@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Cycle de Remplacements</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -51,7 +53,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding-bottom: 40px;
+      padding-bottom: 100px;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -66,6 +68,13 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     h1 {
@@ -91,6 +100,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .icon-btn.install-header-btn {
+      display: none;
+      border-color: var(--pal);
+      color: var(--pal);
+      font-size: 1rem;
+    }
+
+    .icon-btn.install-header-btn.visible {
+      display: flex;
     }
 
     /* Cycle selector */
@@ -427,6 +447,89 @@
     .pill-Milieu { background: var(--milieu-bg); color: var(--milieu); }
     .dimmed { opacity: 0.22; }
 
+    /* Install Popup Banner */
+    .install-popup {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1.5px solid var(--pal);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 200;
+      animation: slideUp 0.25s ease;
+    }
+
+    .install-popup.show {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .install-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .install-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .install-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .install-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-install {
+      background: var(--pal);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-dismiss {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -441,7 +544,7 @@
       font-weight: 600;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
       transition: transform 0.25s ease;
-      z-index: 100;
+      z-index: 250;
       white-space: nowrap;
     }
 
@@ -457,7 +560,10 @@
         <h1>Cycle de Remplacements</h1>
         <div class="subtitle">Rotation 3 cycles × 6 jours (Pal · TA · Milieu)</div>
       </div>
-      <button class="icon-btn" id="themeBtn" aria-label="Changer de thème">☀️</button>
+      <div class="header-actions">
+        <button class="icon-btn install-header-btn" id="headerInstallBtn" aria-label="Installer l'application" title="Installer l'application">⬇️</button>
+        <button class="icon-btn" id="themeBtn" aria-label="Changer de thème">☀️</button>
+      </div>
     </header>
 
     <div class="cycle-selector" id="cycleSelector"></div>
@@ -504,6 +610,21 @@
     </div>
   </div>
 
+  <!-- Pop-up d'installation -->
+  <div class="install-popup" id="installPopup" role="dialog" aria-label="Installer l'application">
+    <div class="install-info">
+      <img src="icon-192.png" alt="Icône Remplacements" class="install-icon">
+      <div>
+        <div class="install-title">Installer l'application</div>
+        <div class="install-desc" id="installDesc">Accès rapide plein écran et mode hors-ligne</div>
+      </div>
+    </div>
+    <div class="install-actions">
+      <button class="btn-install" id="installConfirmBtn">Installer</button>
+      <button class="btn-dismiss" id="installDismissBtn" aria-label="Fermer">✕</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -517,8 +638,8 @@
 
     const defaultState = {
       cycle: 0,
-      day: 0, // 0..5
-      checks: {}, // key: "c-d" -> [bool, bool, bool]
+      day: 0,
+      checks: {},
       times: ["Pause 1", "Pause 2", "Pause 3"],
       view: "6",
       filter: "Tous",
@@ -544,7 +665,6 @@
     function getDayPostes(cycleIndex, dayIndex) {
       const base = CYCLES[cycleIndex].base;
       const shift = dayIndex % 3;
-      // Shift right by 1 each day: [0,1,2] -> [2,0,1] -> [1,2,0]
       return [
         base[(3 - shift) % 3],
         base[(4 - shift) % 3],
@@ -771,6 +891,66 @@
     });
 
     render();
+
+    // --- PWA Service Worker & Pop-up d'installation ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installPopup = document.getElementById("installPopup");
+    const installDesc = document.getElementById("installDesc");
+    const installConfirmBtn = document.getElementById("installConfirmBtn");
+    const installDismissBtn = document.getElementById("installDismissBtn");
+    const headerInstallBtn = document.getElementById("headerInstallBtn");
+
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installPopup.classList.remove("show");
+      headerInstallBtn.classList.remove("visible");
+      if (outcome === "accepted") {
+        showToast("Installation lancée !");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      headerInstallBtn.classList.add("visible");
+      if (!sessionStorage.getItem("install_dismissed")) {
+        installPopup.classList.add("show");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installPopup.classList.remove("show");
+      headerInstallBtn.classList.remove("visible");
+      deferredPrompt = null;
+      showToast("Application installée !");
+    });
+
+    installConfirmBtn.addEventListener("click", triggerInstall);
+    headerInstallBtn.addEventListener("click", triggerInstall);
+
+    installDismissBtn.addEventListener("click", () => {
+      installPopup.classList.remove("show");
+      sessionStorage.setItem("install_dismissed", "1");
+    });
+
+    // Pop-up d'aide spécifique iPhone (Safari ne déclenche pas beforeinstallprompt)
+    if (isIOS && !isStandalone && !sessionStorage.getItem("install_dismissed")) {
+      installDesc.textContent = "Appuyez sur Partager puis « Sur l'écran d'accueil »";
+      installConfirmBtn.style.display = "none";
+      installPopup.classList.add("show");
+    }
   </script>
 </body>
 </html>
