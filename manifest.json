@@ -1,0 +1,9 @@
+{
+  "name": "Cycle de Remplacements",
+  "short_name": "Remplacements",
+  "description": "Gestion ergonomique des remplacements sur 3 cycles de 6 jours (Pal, TA, Milieu)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a"
+}

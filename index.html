@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cycle de Remplacements</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Remplacements">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --pal: #3b82f6;
+      --pal-bg: rgba(59, 130, 246, 0.15);
+      --ta: #f59e0b;
+      --ta-bg: rgba(245, 158, 11, 0.15);
+      --milieu: #10b981;
+      --milieu-bg: rgba(16, 185, 129, 0.15);
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --pal-bg: rgba(59, 130, 246, 0.12);
+      --ta-bg: rgba(245, 158, 11, 0.14);
+      --milieu-bg: rgba(16, 185, 129, 0.12);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 40px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Cycle selector */
+    .cycle-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cycle-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .cycle-btn small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.72rem;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    .cycle-btn.active {
+      border-color: var(--pal);
+      background: var(--pal-bg);
+      color: var(--text);
+    }
+
+    /* Day navigation */
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-arrow {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .day-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .day-pill.active {
+      background: var(--pal);
+      color: #fff;
+    }
+
+    .day-pill.done {
+      border-color: var(--milieu);
+      color: var(--milieu);
+    }
+
+    .day-pill.active.done {
+      background: var(--milieu);
+      color: #fff;
+    }
+
+    /* Progress bar */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .badge-count {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    /* Cards */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.2s, opacity 0.2s;
+      box-shadow: var(--shadow);
+    }
+
+    .card:active {
+      transform: scale(0.99);
+    }
+
+    .card.poste-Pal { border-left: 6px solid var(--pal); }
+    .card.poste-TA { border-left: 6px solid var(--ta); }
+    .card.poste-Milieu { border-left: 6px solid var(--milieu); }
+
+    .card.checked {
+      opacity: 0.65;
+    }
+
+    .card.checked .poste-name {
+      text-decoration: line-through;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .checkbox {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .card.checked .checkbox {
+      background: var(--milieu);
+      border-color: var(--milieu);
+      color: #fff;
+    }
+
+    .remp-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .poste-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .tag-Pal { color: var(--pal); }
+    .tag-TA { color: var(--ta); }
+    .tag-Milieu { color: var(--milieu); }
+
+    .time-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      width: 105px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--pal);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .primary-btn.ready {
+      background: var(--milieu);
+    }
+
+    /* Table section */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr.clickable {
+      cursor: pointer;
+    }
+
+    tr.active-row {
+      background: var(--pal-bg);
+      font-weight: 700;
+    }
+
+    tr.cycle-divider td {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .pill-Pal { background: var(--pal-bg); color: var(--pal); }
+    .pill-TA { background: var(--ta-bg); color: var(--ta); }
+    .pill-Milieu { background: var(--milieu-bg); color: var(--milieu); }
+    .dimmed { opacity: 0.22; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--milieu);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: transform 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Cycle de Remplacements</h1>
+        <div class="subtitle">Rotation 3 cycles × 6 jours (Pal · TA · Milieu)</div>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Changer de thème">☀️</button>
+    </header>
+
+    <div class="cycle-selector" id="cycleSelector"></div>
+
+    <div class="day-nav">
+      <button class="nav-arrow" id="prevDayBtn" aria-label="Jour précédent">‹</button>
+      <div class="day-pills" id="dayPills"></div>
+      <button class="nav-arrow" id="nextDayBtn" aria-label="Jour suivant">›</button>
+    </div>
+
+    <div class="progress-header">
+      <span id="activeTitle">Cycle 1 · Jour 1</span>
+      <span class="badge-count" id="progressBadge">0 / 3 faits</span>
+    </div>
+
+    <div class="cards" id="cardsContainer"></div>
+
+    <button class="primary-btn" id="validateBtn">Valider J1 et passer à J2</button>
+
+    <div class="section-card">
+      <div class="table-controls">
+        <div class="segmented">
+          <button class="seg-btn active" data-view="6">Cycle actif (6j)</button>
+          <button class="seg-btn" data-view="18">3 cycles (18j)</button>
+        </div>
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="Tous">Tous</button>
+          <button class="filter-btn" data-filter="Pal">Pal</button>
+          <button class="filter-btn" data-filter="TA">TA</button>
+          <button class="filter-btn" data-filter="Milieu">Milieu</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Jour</th>
+            <th>Remp. 1</th>
+            <th>Remp. 2</th>
+            <th>Remp. 3</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CYCLES = [
+      { id: 0, name: "Cycle 1", startLabel: "Départ Pal", base: ["Pal", "TA", "Milieu"] },
+      { id: 1, name: "Cycle 2", startLabel: "Départ TA", base: ["TA", "Milieu", "Pal"] },
+      { id: 2, name: "Cycle 3", startLabel: "Départ Milieu", base: ["Milieu", "Pal", "TA"] }
+    ];
+
+    const STORAGE_KEY = "remplacements_cycle_v2";
+
+    const defaultState = {
+      cycle: 0,
+      day: 0, // 0..5
+      checks: {}, // key: "c-d" -> [bool, bool, bool]
+      times: ["Pause 1", "Pause 2", "Pause 3"],
+      view: "6",
+      filter: "Tous",
+      theme: "dark"
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDayPostes(cycleIndex, dayIndex) {
+      const base = CYCLES[cycleIndex].base;
+      const shift = dayIndex % 3;
+      // Shift right by 1 each day: [0,1,2] -> [2,0,1] -> [1,2,0]
+      return [
+        base[(3 - shift) % 3],
+        base[(4 - shift) % 3],
+        base[(5 - shift) % 3]
+      ];
+    }
+
+    function getChecks(c, d) {
+      const key = `${c}-${d}`;
+      if (!state.checks[key]) state.checks[key] = [false, false, false];
+      return state.checks[key];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function renderTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function renderCycleSelector() {
+      const container = document.getElementById("cycleSelector");
+      container.innerHTML = CYCLES.map(c => `
+        <button class="cycle-btn ${state.cycle === c.id ? "active" : ""}" data-cycle="${c.id}">
+          ${c.name}
+          <small>${c.startLabel}</small>
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".cycle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cycle = Number(btn.dataset.cycle);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderDayPills() {
+      const container = document.getElementById("dayPills");
+      container.innerHTML = Array.from({ length: 6 }, (_, d) => {
+        const checks = getChecks(state.cycle, d);
+        const isDone = checks.every(Boolean);
+        return `<button class="day-pill ${state.day === d ? "active" : ""} ${isDone ? "done" : ""}" data-day="${d}">J${d + 1}</button>`;
+      }).join("");
+
+      container.querySelectorAll(".day-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.day = Number(btn.dataset.day);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderCards() {
+      const postes = getDayPostes(state.cycle, state.day);
+      const checks = getChecks(state.cycle, state.day);
+      const doneCount = checks.filter(Boolean).length;
+
+      document.getElementById("activeTitle").textContent =
+        `${CYCLES[state.cycle].name} (${CYCLES[state.cycle].startLabel}) · Jour ${state.day + 1}`;
+      document.getElementById("progressBadge").textContent = `${doneCount} / 3 faits`;
+
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = postes.map((poste, idx) => `
+        <div class="card poste-${poste} ${checks[idx] ? "checked" : ""}" data-idx="${idx}">
+          <div class="card-left">
+            <div class="checkbox">${checks[idx] ? "✓" : ""}</div>
+            <div>
+              <div class="remp-label">Remplacement ${idx + 1}</div>
+              <div class="poste-name tag-${poste}">${poste}</div>
+            </div>
+          </div>
+          <input class="time-input" type="text" value="${state.times[idx]}" data-time-idx="${idx}" aria-label="Horaire remplacement ${idx + 1}">
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.classList.contains("time-input")) return;
+          const idx = Number(card.dataset.idx);
+          const arr = getChecks(state.cycle, state.day);
+          arr[idx] = !arr[idx];
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll(".time-input").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.timeIdx);
+          state.times[idx] = e.target.value;
+          saveState();
+        });
+      });
+
+      const validateBtn = document.getElementById("validateBtn");
+      validateBtn.classList.toggle("ready", doneCount === 3);
+      if (state.day === 5) {
+        const nextCycle = (state.cycle + 1) % 3;
+        validateBtn.textContent = `Valider J6 et passer au ${CYCLES[nextCycle].name} (${CYCLES[nextCycle].startLabel})`;
+      } else {
+        validateBtn.textContent = `Valider J${state.day + 1} et passer à J${state.day + 2}`;
+      }
+    }
+
+    function renderTable() {
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === state.view);
+      });
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === state.filter);
+      });
+
+      const tbody = document.getElementById("scheduleBody");
+      const cyclesToShow = state.view === "18" ? [0, 1, 2] : [state.cycle];
+      let html = "";
+
+      cyclesToShow.forEach(c => {
+        if (state.view === "18") {
+          html += `<tr class="cycle-divider"><td colspan="4">${CYCLES[c].name} — ${CYCLES[c].startLabel}</td></tr>`;
+        }
+        for (let d = 0; d < 6; d++) {
+          const postes = getDayPostes(c, d);
+          const isActive = c === state.cycle && d === state.day;
+          const cells = postes.map(p => {
+            const dim = state.filter !== "Tous" && state.filter !== p ? "dimmed" : "";
+            return `<td><span class="pill pill-${p} ${dim}">${p}</span></td>`;
+          }).join("");
+          html += `
+            <tr class="clickable ${isActive ? "active-row" : ""}" data-c="${c}" data-d="${d}">
+              <td>J${d + 1}${isActive ? " ●" : ""}</td>
+              ${cells}
+            </tr>
+          `;
+        }
+      });
+
+      tbody.innerHTML = html;
+      tbody.querySelectorAll("tr.clickable").forEach(row => {
+        row.addEventListener("click", () => {
+          state.cycle = Number(row.dataset.c);
+          state.day = Number(row.dataset.d);
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function render() {
+      renderTheme();
+      renderCycleSelector();
+      renderDayPills();
+      renderCards();
+      renderTable();
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      renderTheme();
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      if (state.day > 0) {
+        state.day--;
+      } else {
+        state.cycle = (state.cycle + 2) % 3;
+        state.day = 5;
+        showToast(`Retour au ${CYCLES[state.cycle].name} · J6`);
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      if (state.day < 5) {
+        state.day++;
+      } else {
+        state.cycle = (state.cycle + 1) % 3;
+        state.day = 0;
+        showToast(`Passage au ${CYCLES[state.cycle].name} (${CYCLES[state.cycle].startLabel})`);
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("validateBtn").addEventListener("click", () => {
+      state.checks[`${state.cycle}-${state.day}`] = [true, true, true];
+      if (state.day < 5) {
+        state.day++;
+        showToast(`Journée validée · Passage à J${state.day + 1}`);
+      } else {
+        state.cycle = (state.cycle + 1) % 3;
+        state.day = 0;
+        showToast(`Cycle terminé ! Passage au ${CYCLES[state.cycle].name} (${CYCLES[state.cycle].startLabel})`);
+      }
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        saveState();
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        saveState();
+        renderTable();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
