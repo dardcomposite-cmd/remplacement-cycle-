@@ -20,11 +20,11 @@
       --text-muted: #94a3b8;
       --border: #334155;
       --pal: #3b82f6;
-      --pal-bg: rgba(59, 130, 246, 0.16);
+      --pal-bg: rgba(59, 130, 246, 0.18);
       --ta: #f59e0b;
-      --ta-bg: rgba(245, 158, 11, 0.16);
+      --ta-bg: rgba(245, 158, 11, 0.18);
       --milieu: #10b981;
-      --milieu-bg: rgba(16, 185, 129, 0.16);
+      --milieu-bg: rgba(16, 185, 129, 0.18);
       --radius: 16px;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
@@ -36,9 +36,9 @@
       --text: #0f172a;
       --text-muted: #64748b;
       --border: #cbd5e1;
-      --pal-bg: rgba(59, 130, 246, 0.12);
-      --ta-bg: rgba(245, 158, 11, 0.14);
-      --milieu-bg: rgba(16, 185, 129, 0.12);
+      --pal-bg: rgba(59, 130, 246, 0.14);
+      --ta-bg: rgba(245, 158, 11, 0.16);
+      --milieu-bg: rgba(16, 185, 129, 0.14);
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
 
@@ -402,7 +402,7 @@
       color: var(--text-muted);
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -433,6 +433,10 @@
       border-color: var(--text);
       color: var(--text);
     }
+
+    .filter-btn.active[data-cal-filter="Pal"] { border-color: var(--pal); color: var(--pal); background: var(--pal-bg); }
+    .filter-btn.active[data-cal-filter="TA"] { border-color: var(--ta); color: var(--ta); background: var(--ta-bg); }
+    .filter-btn.active[data-cal-filter="Milieu"] { border-color: var(--milieu); color: var(--milieu); background: var(--milieu-bg); }
 
     table {
       width: 100%;
@@ -483,14 +487,47 @@
     .pill-Pal { background: var(--pal-bg); color: var(--pal); }
     .pill-TA { background: var(--ta-bg); color: var(--ta); }
     .pill-Milieu { background: var(--milieu-bg); color: var(--milieu); }
-    .dimmed { opacity: 0.22; }
+    .dimmed { opacity: 0.2; }
 
     /* Calendar Styles */
+    .cal-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .cal-settings-toggle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-settings-toggle.open {
+      border-color: var(--pal);
+      color: var(--pal);
+    }
+
     .cal-settings {
-      display: grid;
+      display: none;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       margin-bottom: 14px;
+    }
+
+    .cal-settings.open {
+      display: grid;
     }
 
     .cal-field {
@@ -504,7 +541,7 @@
     }
 
     .cal-field label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       font-weight: 600;
       text-transform: uppercase;
@@ -512,14 +549,29 @@
     }
 
     .cal-input {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.88rem;
+      padding: 8px 10px;
+      font-size: 0.86rem;
       font-weight: 600;
       width: 100%;
+    }
+
+    .cal-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cal-filter-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .cal-header {
@@ -568,14 +620,14 @@
       background: var(--bg);
       border: 1.5px solid transparent;
       border-radius: 10px;
-      min-height: 58px;
+      min-height: 60px;
       padding: 5px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
+      transition: border-color 0.15s, transform 0.1s, opacity 0.15s;
     }
 
     .cal-cell:active {
@@ -588,7 +640,11 @@
     }
 
     .cal-cell.rest {
-      opacity: 0.45;
+      opacity: 0.4;
+    }
+
+    .cal-cell.filtered-out {
+      opacity: 0.18;
     }
 
     .cal-cell.today {
@@ -606,13 +662,20 @@
     }
 
     .cal-tag {
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 2px 4px;
-      border-radius: 5px;
+      padding: 3px 2px;
+      border-radius: 6px;
       line-height: 1.1;
       text-align: center;
       width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .cal-tag.order-mode {
+      font-size: 0.62rem;
+      letter-spacing: -0.02em;
     }
 
     .cal-tag-Pal { background: var(--pal-bg); color: var(--pal); }
@@ -817,13 +880,87 @@
       </div>
     </header>
 
+    <!-- Calendrier en 1er onglet -->
     <div class="main-tabs">
-      <button class="main-tab-btn active" data-tab="suivi">Suivi du jour</button>
-      <button class="main-tab-btn" data-tab="calendrier">Calendrier</button>
+      <button class="main-tab-btn active" data-tab="calendrier">Calendrier</button>
+      <button class="main-tab-btn" data-tab="suivi">Suivi du jour</button>
     </div>
 
-    <!-- ONGLET 1 : SUIVI -->
-    <div class="tab-panel active" id="tab-suivi">
+    <!-- ONGLET 1 : CALENDRIER -->
+    <div class="tab-panel active" id="tab-calendrier">
+      <div class="section-card">
+        <div class="cal-toolbar">
+          <div class="segmented" id="calDisplayMode">
+            <button class="seg-btn active" data-mode="first">1er départ</button>
+            <button class="seg-btn" data-mode="order">Ordre</button>
+            <button class="seg-btn" data-mode="cycle">Cycle</button>
+          </div>
+          <button class="cal-settings-toggle" id="calSettingsToggle">⚙️ Réglages</button>
+        </div>
+
+        <div class="cal-settings" id="calSettingsPanel">
+          <div class="cal-field">
+            <label for="calStartDate">Date de début (J1)</label>
+            <input type="date" id="calStartDate" class="cal-input">
+          </div>
+          <div class="cal-field">
+            <label for="calRestDays">Repos après 6j</label>
+            <select id="calRestDays" class="cal-input">
+              <option value="0">0 jour (continu)</option>
+              <option value="1">1 jour de repos</option>
+              <option value="2">2 jours de repos</option>
+              <option value="3">3 jours de repos</option>
+              <option value="4">4 jours de repos</option>
+              <option value="5">5 jours de repos</option>
+              <option value="6">6 jours de repos</option>
+            </select>
+          </div>
+          <div class="cal-field full">
+            <label for="calStartCycle">Cycle de départ à cette date</label>
+            <select id="calStartCycle" class="cal-input">
+              <option value="0">Cycle 1 — Départ Pal</option>
+              <option value="1">Cycle 2 — Départ TA</option>
+              <option value="2">Cycle 3 — Départ Milieu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cal-filter-row">
+          <span class="cal-filter-label">Mettre en avant :</span>
+          <div class="filters" id="calFilters">
+            <button class="filter-btn active" data-cal-filter="Tous">Tous</button>
+            <button class="filter-btn" data-cal-filter="Pal">Pal</button>
+            <button class="filter-btn" data-cal-filter="TA">TA</button>
+            <button class="filter-btn" data-cal-filter="Milieu">Milieu</button>
+          </div>
+        </div>
+
+        <div class="cal-header">
+          <button class="nav-arrow" id="prevMonthBtn" aria-label="Mois précédent">‹</button>
+          <div class="cal-month-title" id="calMonthTitle">Décembre 2026</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="cal-today-btn" id="calTodayBtn">Auj.</button>
+            <button class="nav-arrow" id="nextMonthBtn" aria-label="Mois suivant">›</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+
+        <div class="cal-legend">
+          <span><i class="dot dot-Pal"></i>1er : Pal</span>
+          <span><i class="dot dot-TA"></i>1er : TA</span>
+          <span><i class="dot dot-Milieu"></i>1er : Milieu</span>
+        </div>
+      </div>
+
+      <div class="section-card" id="calDetailCard"></div>
+    </div>
+
+    <!-- ONGLET 2 : SUIVI -->
+    <div class="tab-panel" id="tab-suivi">
       <div class="cycle-selector" id="cycleSelector"></div>
 
       <div class="day-nav">
@@ -867,60 +1004,6 @@
         </table>
       </div>
     </div>
-
-    <!-- ONGLET 2 : CALENDRIER -->
-    <div class="tab-panel" id="tab-calendrier">
-      <div class="section-card">
-        <div class="cal-settings">
-          <div class="cal-field">
-            <label for="calStartDate">Date de début (J1)</label>
-            <input type="date" id="calStartDate" class="cal-input">
-          </div>
-          <div class="cal-field">
-            <label for="calRestDays">Repos après 6j</label>
-            <select id="calRestDays" class="cal-input">
-              <option value="0">0 jour (continu)</option>
-              <option value="1">1 jour de repos</option>
-              <option value="2">2 jours de repos</option>
-              <option value="3">3 jours de repos</option>
-              <option value="4">4 jours de repos</option>
-              <option value="5">5 jours de repos</option>
-              <option value="6">6 jours de repos</option>
-            </select>
-          </div>
-          <div class="cal-field full">
-            <label for="calStartCycle">Cycle de départ à cette date</label>
-            <select id="calStartCycle" class="cal-input">
-              <option value="0">Cycle 1 — Départ Pal</option>
-              <option value="1">Cycle 2 — Départ TA</option>
-              <option value="2">Cycle 3 — Départ Milieu</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="cal-header">
-          <button class="nav-arrow" id="prevMonthBtn" aria-label="Mois précédent">‹</button>
-          <div class="cal-month-title" id="calMonthTitle">Décembre 2026</div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button class="cal-today-btn" id="calTodayBtn">Auj.</button>
-            <button class="nav-arrow" id="nextMonthBtn" aria-label="Mois suivant">›</button>
-          </div>
-        </div>
-
-        <div class="cal-weekdays">
-          <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-
-        <div class="cal-legend">
-          <span><i class="dot dot-Pal"></i>Remp. 1 : Pal</span>
-          <span><i class="dot dot-TA"></i>Remp. 1 : TA</span>
-          <span><i class="dot dot-Milieu"></i>Remp. 1 : Milieu</span>
-        </div>
-      </div>
-
-      <div class="section-card" id="calDetailCard"></div>
-    </div>
   </div>
 
   <!-- Pop-up d'installation -->
@@ -947,6 +1030,9 @@
       { id: 2, name: "Cycle 3", startLabel: "Départ Milieu", base: ["Milieu", "Pal", "TA"] }
     ];
 
+    const SHORT_NAME = { Pal: "Pal", TA: "TA", Milieu: "Mil." };
+    const INITIAL = { Pal: "P", TA: "T", Milieu: "M" };
+
     const STORAGE_KEY = "remplacements_cycle_v2";
 
     function toISODate(d) {
@@ -965,7 +1051,6 @@
     const todayISO = toISODate(todayDate);
 
     const defaultState = {
-      activeTab: "suivi",
       cycle: 0,
       day: 0,
       checks: {},
@@ -975,10 +1060,14 @@
       theme: "dark",
       calStartDate: todayISO,
       calRestDays: 4,
-      calStartCycle: 0
+      calStartCycle: 0,
+      calDisplayMode: "first", // "first" | "order" | "cycle"
+      calFilter: "Tous"
     };
 
     let state = loadState();
+    let activeTab = "calendrier"; // Toujours ouvrir sur le calendrier
+    let calSettingsOpen = false;
     let calViewYear = todayDate.getFullYear();
     let calViewMonth = todayDate.getMonth();
     let calSelectedISO = todayISO;
@@ -1018,7 +1107,6 @@
       const target = parseISODate(isoStr);
       const diffDays = Math.round((target - start) / 86400000);
       const blockLen = 6 + Number(state.calRestDays);
-      // Modulo mathématique positif même pour les dates avant la date de début
       const blockIndex = Math.floor(diffDays / blockLen);
       const dayInBlock = ((diffDays % blockLen) + blockLen) % blockLen;
 
@@ -1049,10 +1137,10 @@
 
     function renderTabs() {
       document.querySelectorAll(".main-tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+        btn.classList.toggle("active", btn.dataset.tab === activeTab);
       });
       document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("active", panel.id === `tab-${state.activeTab}`);
+        panel.classList.toggle("active", panel.id === `tab-${activeTab}`);
       });
     }
 
@@ -1144,10 +1232,10 @@
     }
 
     function renderTable() {
-      document.querySelectorAll(".seg-btn").forEach(b => {
+      document.querySelectorAll(".seg-btn[data-view]").forEach(b => {
         b.classList.toggle("active", b.dataset.view === state.view);
       });
-      document.querySelectorAll(".filter-btn").forEach(b => {
+      document.querySelectorAll(".filter-btn[data-filter]").forEach(b => {
         b.classList.toggle("active", b.dataset.filter === state.filter);
       });
 
@@ -1192,11 +1280,20 @@
       document.getElementById("calRestDays").value = String(state.calRestDays);
       document.getElementById("calStartCycle").value = String(state.calStartCycle);
 
+      document.getElementById("calSettingsPanel").classList.toggle("open", calSettingsOpen);
+      document.getElementById("calSettingsToggle").classList.toggle("open", calSettingsOpen);
+
+      document.querySelectorAll("#calDisplayMode .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === state.calDisplayMode);
+      });
+      document.querySelectorAll("#calFilters .filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.calFilter === state.calFilter);
+      });
+
       const monthDate = new Date(calViewYear, calViewMonth, 1);
       const monthName = monthDate.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
       document.getElementById("calMonthTitle").textContent = monthName;
 
-      // Lundi = 0 ... Dimanche = 6
       const firstWeekday = (monthDate.getDay() + 6) % 7;
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
 
@@ -1213,13 +1310,25 @@
         const isSelected = iso === calSelectedISO;
 
         let tagHtml = `<span class="cal-tag cal-tag-rest">Repos</span>`;
+        let filteredOut = false;
+
         if (!info.isRest) {
           const firstPoste = info.postes[0];
-          tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">C${info.cycle + 1}·J${info.day + 1}</span>`;
+          if (state.calFilter !== "Tous" && firstPoste !== state.calFilter) {
+            filteredOut = true;
+          }
+          if (state.calDisplayMode === "first") {
+            tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">${SHORT_NAME[firstPoste]}</span>`;
+          } else if (state.calDisplayMode === "order") {
+            const orderTxt = info.postes.map(p => INITIAL[p]).join("·");
+            tagHtml = `<span class="cal-tag order-mode cal-tag-${firstPoste}">${orderTxt}</span>`;
+          } else {
+            tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">C${info.cycle + 1}·J${info.day + 1}</span>`;
+          }
         }
 
         html += `
-          <div class="cal-cell ${info.isRest ? "rest" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}" data-iso="${iso}">
+          <div class="cal-cell ${info.isRest ? "rest" : ""} ${filteredOut ? "filtered-out" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}" data-iso="${iso}">
             <div class="cal-day-num">${dayNum}</div>
             ${tagHtml}
           </div>
@@ -1275,7 +1384,7 @@
       document.getElementById("openInSuiviBtn").addEventListener("click", () => {
         state.cycle = info.cycle;
         state.day = info.day;
-        state.activeTab = "suivi";
+        activeTab = "suivi";
         saveState();
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1295,10 +1404,9 @@
     // Events
     document.querySelectorAll(".main-tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.activeTab = btn.dataset.tab;
-        saveState();
+        activeTab = btn.dataset.tab;
         renderTabs();
-        if (state.activeTab === "calendrier") renderCalendar();
+        if (activeTab === "calendrier") renderCalendar();
       });
     });
 
@@ -1346,7 +1454,7 @@
       render();
     });
 
-    document.querySelectorAll(".seg-btn").forEach(btn => {
+    document.querySelectorAll(".seg-btn[data-view]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.view = btn.dataset.view;
         saveState();
@@ -1354,7 +1462,7 @@
       });
     });
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
+    document.querySelectorAll(".filter-btn[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.filter = btn.dataset.filter;
         saveState();
@@ -1363,6 +1471,27 @@
     });
 
     // Calendar events
+    document.getElementById("calSettingsToggle").addEventListener("click", () => {
+      calSettingsOpen = !calSettingsOpen;
+      renderCalendar();
+    });
+
+    document.querySelectorAll("#calDisplayMode .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.calDisplayMode = btn.dataset.mode;
+        saveState();
+        renderCalendar();
+      });
+    });
+
+    document.querySelectorAll("#calFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.calFilter = btn.dataset.calFilter;
+        saveState();
+        renderCalendar();
+      });
+    });
+
     document.getElementById("calStartDate").addEventListener("change", (e) => {
       if (!e.target.value) return;
       state.calStartDate = e.target.value;
