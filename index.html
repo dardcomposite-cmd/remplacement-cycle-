@@ -64,7 +64,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding-bottom: 100px;
+      padding-bottom: 60px;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -106,7 +106,8 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -885,9 +886,9 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 9px;
+      padding: 10px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
@@ -921,52 +922,36 @@
       color: var(--text-muted);
     }
 
-    /* Floating SAV Chat Bubble */
-    .sav-fab {
-      position: fixed;
-      right: 16px;
-      bottom: 18px;
-      background: var(--pal);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 16px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 150;
-    }
-
-    .sav-modal-backdrop {
+    /* Modals (Tuto) */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       z-index: 300;
     }
 
-    .sav-modal-backdrop.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .sav-modal {
+    .modal-card {
       width: 100%;
       max-width: 460px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    .sav-modal-header {
+    .modal-header {
       background: var(--pal);
       color: #fff;
       padding: 14px 16px;
@@ -975,17 +960,17 @@
       align-items: center;
     }
 
-    .sav-modal-header strong {
-      font-size: 0.95rem;
+    .modal-header strong {
+      font-size: 0.98rem;
       display: block;
     }
 
-    .sav-modal-header small {
-      font-size: 0.75rem;
+    .modal-header small {
+      font-size: 0.76rem;
       opacity: 0.9;
     }
 
-    .sav-close {
+    .modal-close {
       background: transparent;
       border: none;
       color: #fff;
@@ -994,8 +979,70 @@
       padding: 4px 8px;
     }
 
-    .sav-modal-body {
-      padding: 14px 16px;
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    /* Tutorial specific */
+    .tuto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tuto-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .tuto-icon {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .tuto-item strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .tuto-item p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tuto-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tuto-checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tuto-checkbox-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--pal);
+      cursor: pointer;
     }
 
     /* Install Popup Banner */
@@ -1003,7 +1050,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 76px;
+      bottom: 14px;
       max-width: 520px;
       margin: 0 auto;
       background: var(--surface);
@@ -1077,7 +1124,7 @@
 
     .toast {
       position: fixed;
-      bottom: 80px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       background: #0f172a;
@@ -1107,6 +1154,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn install-header-btn" id="headerInstallBtn" aria-label="Installer l'application" title="Installer l'application">⬇️</button>
+        <button class="icon-btn" id="helpBtn" aria-label="Afficher le guide" title="Comment utiliser l'application">?</button>
         <button class="icon-btn" id="themeBtn" aria-label="Changer de thème">☀️</button>
       </div>
     </header>
@@ -1305,31 +1353,54 @@
     </div>
   </div>
 
-  <!-- Bulle flottante Contacter hermanos -->
-  <button class="sav-fab" id="savFabBtn" aria-label="Contacter hermanos">
-    💬 <span>Contacter hermanos</span>
-  </button>
-
-  <!-- Fenêtre SAV -->
-  <div class="sav-modal-backdrop" id="savModal">
-    <div class="sav-modal">
-      <div class="sav-modal-header">
+  <!-- Fenêtre Tutoriel d'accueil -->
+  <div class="modal-backdrop" id="tutoModal" role="dialog" aria-modal="true" aria-label="Guide d'utilisation">
+    <div class="modal-card">
+      <div class="modal-header">
         <div>
-          <strong>Support · hermanos</strong>
-          <small>Un bug, une idée ou une question ?</small>
+          <strong>Bienvenue ! Guide rapide</strong>
+          <small>Prise en main en 30 secondes</small>
         </div>
-        <button class="sav-close" id="savCloseBtn" aria-label="Fermer">✕</button>
+        <button class="modal-close" id="tutoCloseBtn" aria-label="Fermer">✕</button>
       </div>
-      <div class="sav-modal-body">
-        <div class="cal-field" style="margin-bottom:10px;">
-          <label for="savName">Votre prénom</label>
-          <input type="text" id="savName" class="cal-input" placeholder="Ex : Julien">
+      <div class="modal-body">
+        <div class="tuto-list">
+          <div class="tuto-item">
+            <div class="tuto-icon">⚙️</div>
+            <div>
+              <strong>1. Réglez votre rythme</strong>
+              <p>Appuyez sur <b>⚙️ Réglages</b> pour choisir votre horaire posté (5×8, 3×8, 2×8, VSD, WE...), votre date de départ et votre cycle de remplacements.</p>
+            </div>
+          </div>
+          <div class="tuto-item">
+            <div class="tuto-icon">👀</div>
+            <div>
+              <strong>2. Lisez le calendrier d'un coup d'œil</strong>
+              <p>Chaque case affiche votre horaire (<b>M, AM, N, Repos</b>) et qui part en premier. Basculez entre <b>1er départ</b>, <b>Ordre</b> et <b>Cycle</b>, ou filtrez sur votre poste.</p>
+            </div>
+          </div>
+          <div class="tuto-item">
+            <div class="tuto-icon">📝</div>
+            <div>
+              <strong>3. Ajoutez vos notes sur une date</strong>
+              <p>Touchez n'importe quel jour pour voir les détails et noter un <b>congé, formation ou RTT</b> (un point rouge apparaît sur la case).</p>
+            </div>
+          </div>
+          <div class="tuto-item">
+            <div class="tuto-icon">✅</div>
+            <div>
+              <strong>4. Cochez vos remplacements</strong>
+              <p>Utilisez l'onglet <b>Suivi du jour</b> pour cocher vos 3 remplacements au fil de la journée. Tout est sauvegardé sur votre téléphone.</p>
+            </div>
+          </div>
         </div>
-        <div class="cal-field" style="margin-bottom:10px;">
-          <label for="savMessage">Votre message</label>
-          <textarea id="savMessage" class="note-textarea" placeholder="Expliquez votre demande ou suggestion..."></textarea>
+        <div class="tuto-footer">
+          <label class="tuto-checkbox-label">
+            <input type="checkbox" id="tutoDontShow">
+            <span>Ne plus montrer au démarrage</span>
+          </label>
+          <button class="btn-sm-primary" id="tutoStartBtn">C'est compris !</button>
         </div>
-        <button class="btn-sm-primary" id="savSendBtn" style="width:100%;">Envoyer à hermanos</button>
       </div>
     </div>
   </div>
@@ -1352,10 +1423,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DEV_NAME = "hermanos";
-    const DEV_EMAIL = "";
-    const DEV_WHATSAPP = "";
-
     const CYCLES = [
       { id: 0, name: "Cycle 1", startLabel: "Départ Pal", base: ["Pal", "TA", "Milieu"] },
       { id: 1, name: "Cycle 2", startLabel: "Départ TA", base: ["TA", "Milieu", "Pal"] },
@@ -1363,17 +1430,18 @@
     ];
 
     const SHIFTS = {
-      M:   { code: "M",   label: "Matin", cls: "shift-M" },
-      AM:  { code: "AM",  label: "Après-midi", cls: "shift-AM" },
-      N:   { code: "N",   label: "Nuit", cls: "shift-N" },
+      M:   { code: "M",    label: "Matin", cls: "shift-M" },
+      AM:  { code: "AM",   label: "Après-midi", cls: "shift-AM" },
+      N:   { code: "N",    label: "Nuit", cls: "shift-N" },
       J12: { code: "5-17", label: "2×12 Jour (5h-17h)", cls: "shift-J12" },
       N12: { code: "17-5", label: "2×12 Nuit (17h-5h)", cls: "shift-N12" },
-      R:   { code: "R",   label: "Repos", cls: "shift-R" }
+      R:   { code: "R",    label: "Repos", cls: "shift-R" }
     };
 
     const SHORT_NAME = { Pal: "Pal", TA: "TA", Milieu: "Mil." };
     const INITIAL = { Pal: "P", TA: "T", Milieu: "M" };
     const STORAGE_KEY = "remplacements_cycle_v2";
+    const TUTO_HIDE_KEY = "remplacements_hide_tuto_v1";
 
     function toISODate(d) {
       const y = d.getFullYear();
@@ -1389,7 +1457,7 @@
 
     function getMonday(d) {
       const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const dow = (copy.getDay() + 6) % 7; // 0=Mon..6=Sun
+      const dow = (copy.getDay() + 6) % 7;
       copy.setDate(copy.getDate() - dow);
       return copy;
     }
@@ -1407,20 +1475,19 @@
       theme: "dark",
       calStartDate: todayISO,
       calRestDays: 4,
-      calStartCycle: "0", // "none" | "0" | "1" | "2"
-      calShiftPattern: "5x8", // "5x8" | "3x8" | "2x8" | "vsd" | "we" | "vsd_we_6m" | "none"
-      calStartShift: 0, // 0=M, 1=AM, 2=N
+      calStartCycle: "0",
+      calShiftPattern: "5x8",
+      calStartShift: 0,
       cal3x8Order: "M-AM-N",
       calVsdMode: "fixe_mmn",
       calWeMode: "2x12",
-      calSeasonVsdStart: 3, // Avril par défaut (Avril->Sept VSD, Oct->Mars 2x12)
+      calSeasonVsdStart: 3,
       calDisplayMode: "first",
       calFilter: "Tous",
       notes: {}
     };
 
     let state = loadState();
-    // Migration anciens valeurs
     if (state.calShiftPattern === "222") state.calShiftPattern = "5x8";
     if (state.calShiftPattern === "cycle") state.calShiftPattern = "3x8";
     state.calStartCycle = String(state.calStartCycle);
@@ -1465,13 +1532,12 @@
       const start = parseISODate(state.calStartDate);
       const target = parseISODate(isoStr);
       const diffDays = Math.round((target - start) / 86400000);
-      const dow = (target.getDay() + 6) % 7; // 0=Lun, 1=Mar, 2=Mer, 3=Jeu, 4=Ven, 5=Sam, 6=Dim
+      const dow = (target.getDay() + 6) % 7;
       const weekDiff = Math.floor((getMonday(target) - getMonday(start)) / (7 * 86400000));
 
       const hasReplacements = state.calStartCycle !== "none";
       let repInfo = null;
 
-      // Calcul des remplacements (uniquement si activé)
       if (hasReplacements) {
         const blockLen = 6 + Number(state.calRestDays);
         const blockIndex = Math.floor(diffDays / blockLen);
@@ -1486,7 +1552,6 @@
         }
       }
 
-      // Calcul de l'horaire posté selon le rythme choisi
       const pattern = state.calShiftPattern;
       let shift = null;
       let isRest = false;
@@ -1560,7 +1625,7 @@
           }
         }
       } else if (pattern === "vsd_we_6m") {
-        const m = target.getMonth(); // 0..11
+        const m = target.getMonth();
         const vsdStart = Number(state.calSeasonVsdStart);
         const offsetMonth = ((m - vsdStart) % 12 + 12) % 12;
         const isVsdSeason = offsetMonth < 6;
@@ -1569,14 +1634,14 @@
             isRest = true;
             shift = SHIFTS.R;
           } else {
-            shift = dow === 6 ? SHIFTS.N : SHIFTS.M; // Ven M, Sam M, Dim N
+            shift = dow === 6 ? SHIFTS.N : SHIFTS.M;
           }
         } else {
           if (dow < 5) {
             isRest = true;
             shift = SHIFTS.R;
           } else {
-            shift = dow === 5 ? SHIFTS.J12 : SHIFTS.N12; // Sam 5-17, Dim 17-5
+            shift = dow === 5 ? SHIFTS.J12 : SHIFTS.N12;
           }
         }
       } else if (pattern === "none") {
@@ -1584,15 +1649,9 @@
         shift = isRest ? SHIFTS.R : null;
       }
 
-      // Si repos horaire, pas de remplacement affiché ce jour-là
       if (isRest) repInfo = null;
 
-      return {
-        isRest,
-        shift,
-        hasReplacements,
-        repInfo
-      };
+      return { isRest, shift, hasReplacements, repInfo };
     }
 
     function showToast(msg) {
@@ -2139,38 +2198,34 @@
       renderCalendar();
     });
 
-    // SAV Modal events
-    const savModal = document.getElementById("savModal");
-    document.getElementById("savFabBtn").addEventListener("click", () => {
-      savModal.classList.add("open");
-    });
-    document.getElementById("savCloseBtn").addEventListener("click", () => {
-      savModal.classList.remove("open");
-    });
-    savModal.addEventListener("click", (e) => {
-      if (e.target === savModal) savModal.classList.remove("open");
-    });
-    document.getElementById("savSendBtn").addEventListener("click", () => {
-      const name = document.getElementById("savName").value.trim() || "Un collègue";
-      const msg = document.getElementById("savMessage").value.trim();
-      if (!msg) {
-        showToast("Écrivez un message avant d'envoyer");
-        return;
-      }
-      const fullText = `[App Remplacements] Message de ${name} :
-${msg}`;
-      if (DEV_WHATSAPP) {
-        window.open(`https://wa.me/${DEV_WHATSAPP}?text=${encodeURIComponent(fullText)}`, "_blank");
-      } else if (DEV_EMAIL) {
-        window.location.href = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Support App Remplacements")}&body=${encodeURIComponent(fullText)}`;
+    // --- Tutoriel d'accueil ---
+    const tutoModal = document.getElementById("tutoModal");
+    const tutoDontShow = document.getElementById("tutoDontShow");
+
+    function openTuto() {
+      tutoDontShow.checked = localStorage.getItem(TUTO_HIDE_KEY) === "1";
+      tutoModal.classList.add("open");
+    }
+
+    function closeTuto() {
+      if (tutoDontShow.checked) {
+        localStorage.setItem(TUTO_HIDE_KEY, "1");
       } else {
-        showToast("Contact hermanos non configuré");
-        return;
+        localStorage.removeItem(TUTO_HIDE_KEY);
       }
-      document.getElementById("savMessage").value = "";
-      savModal.classList.remove("open");
-      showToast("Message prêt à être envoyé !");
+      tutoModal.classList.remove("open");
+    }
+
+    document.getElementById("helpBtn").addEventListener("click", openTuto);
+    document.getElementById("tutoCloseBtn").addEventListener("click", closeTuto);
+    document.getElementById("tutoStartBtn").addEventListener("click", closeTuto);
+    tutoModal.addEventListener("click", (e) => {
+      if (e.target === tutoModal) closeTuto();
     });
+
+    if (localStorage.getItem(TUTO_HIDE_KEY) !== "1") {
+      openTuto();
+    }
 
     render();
 
