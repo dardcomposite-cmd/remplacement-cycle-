@@ -25,6 +25,10 @@
       --ta-bg: rgba(245, 158, 11, 0.18);
       --milieu: #10b981;
       --milieu-bg: rgba(16, 185, 129, 0.18);
+      --shift-m: #38bdf8;
+      --shift-am: #fb923c;
+      --shift-n: #a78bfa;
+      --note-dot: #f43f5e;
       --radius: 16px;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
@@ -39,6 +43,9 @@
       --pal-bg: rgba(59, 130, 246, 0.14);
       --ta-bg: rgba(245, 158, 11, 0.16);
       --milieu-bg: rgba(16, 185, 129, 0.14);
+      --shift-m: #0284c7;
+      --shift-am: #ea580c;
+      --shift-n: #7c3aed;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
 
@@ -617,11 +624,12 @@
     }
 
     .cal-cell {
+      position: relative;
       background: var(--bg);
       border: 1.5px solid transparent;
       border-radius: 10px;
-      min-height: 60px;
-      padding: 5px 3px;
+      min-height: 70px;
+      padding: 4px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -640,7 +648,7 @@
     }
 
     .cal-cell.rest {
-      opacity: 0.4;
+      opacity: 0.45;
     }
 
     .cal-cell.filtered-out {
@@ -656,16 +664,45 @@
       box-shadow: 0 0 0 2px var(--pal-bg);
     }
 
+    .cal-cell-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
     .cal-day-num {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
     }
 
-    .cal-tag {
-      font-size: 0.7rem;
+    .note-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--note-dot);
+      flex-shrink: 0;
+    }
+
+    .shift-badge {
+      font-size: 0.6rem;
       font-weight: 800;
-      padding: 3px 2px;
-      border-radius: 6px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .shift-M { color: var(--shift-m); }
+    .shift-AM { color: var(--shift-am); }
+    .shift-N { color: var(--shift-n); }
+    .shift-R { color: var(--text-muted); }
+
+    .cal-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 2px;
+      border-radius: 5px;
       line-height: 1.1;
       text-align: center;
       width: 100%;
@@ -674,34 +711,34 @@
     }
 
     .cal-tag.order-mode {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       letter-spacing: -0.02em;
     }
 
     .cal-tag-Pal { background: var(--pal-bg); color: var(--pal); }
     .cal-tag-TA { background: var(--ta-bg); color: var(--ta); }
     .cal-tag-Milieu { background: var(--milieu-bg); color: var(--milieu); }
-    .cal-tag-rest { color: var(--text-muted); font-weight: 600; font-size: 0.62rem; }
+    .cal-tag-rest { color: var(--text-muted); font-weight: 600; font-size: 0.6rem; }
 
     .cal-legend {
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-top: 12px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
     }
 
     .cal-legend span {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       display: inline-block;
     }
@@ -709,25 +746,43 @@
     .dot-Pal { background: var(--pal); }
     .dot-TA { background: var(--ta); }
     .dot-Milieu { background: var(--milieu); }
+    .dot-note { background: var(--note-dot); }
+
+    /* Detail Card & Notes */
+    .cal-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
 
     .cal-detail-title {
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 800;
-      margin-bottom: 4px;
       text-transform: capitalize;
     }
 
     .cal-detail-sub {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-top: 2px;
+    }
+
+    .shift-pill-lg {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--surface-2);
+      white-space: nowrap;
     }
 
     .cal-detail-list {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .cal-detail-item {
@@ -749,6 +804,84 @@
       font-size: 0.95rem;
     }
 
+    .note-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .note-box-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .quick-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-sm-primary {
+      flex: 1;
+      background: var(--pal);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-sm-danger {
+      background: transparent;
+      color: var(--note-dot);
+      border: 1px solid var(--note-dot);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
     .secondary-btn {
       width: 100%;
       background: var(--surface-2);
@@ -761,12 +894,97 @@
       cursor: pointer;
     }
 
+    /* Footer contact button */
+    .dev-footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Floating SAV Chat Bubble */
+    .sav-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      background: var(--pal);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 150;
+    }
+
+    .sav-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      z-index: 300;
+    }
+
+    .sav-modal-backdrop.open {
+      display: flex;
+    }
+
+    .sav-modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .sav-modal-header {
+      background: var(--pal);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sav-modal-header strong {
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    .sav-modal-header small {
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .sav-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .sav-modal-body {
+      padding: 14px 16px;
+    }
+
     /* Install Popup Banner */
     .install-popup {
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 14px;
+      bottom: 76px;
       max-width: 520px;
       margin: 0 auto;
       background: var(--surface);
@@ -779,16 +997,10 @@
       justify-content: space-between;
       gap: 12px;
       z-index: 200;
-      animation: slideUp 0.25s ease;
     }
 
     .install-popup.show {
       display: flex;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(30px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
     }
 
     .install-info {
@@ -846,7 +1058,7 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 80px;
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       background: #0f172a;
@@ -880,7 +1092,6 @@
       </div>
     </header>
 
-    <!-- Calendrier en 1er onglet -->
     <div class="main-tabs">
       <button class="main-tab-btn active" data-tab="calendrier">Calendrier</button>
       <button class="main-tab-btn" data-tab="suivi">Suivi du jour</button>
@@ -923,6 +1134,22 @@
               <option value="2">Cycle 3 — Départ Milieu</option>
             </select>
           </div>
+          <div class="cal-field">
+            <label for="calShiftPattern">Rythme horaire posté</label>
+            <select id="calShiftPattern" class="cal-input">
+              <option value="222">2 Matin · 2 AM · 2 Nuit</option>
+              <option value="cycle">6j Matin → 6j AM → 6j Nuit</option>
+              <option value="none">Masquer les horaires</option>
+            </select>
+          </div>
+          <div class="cal-field">
+            <label for="calStartShift">Horaire de départ (J1)</label>
+            <select id="calStartShift" class="cal-input">
+              <option value="0">Matin</option>
+              <option value="1">Après-midi</option>
+              <option value="2">Nuit</option>
+            </select>
+          </div>
         </div>
 
         <div class="cal-filter-row">
@@ -950,13 +1177,15 @@
         <div class="cal-grid" id="calGrid"></div>
 
         <div class="cal-legend">
-          <span><i class="dot dot-Pal"></i>1er : Pal</span>
-          <span><i class="dot dot-TA"></i>1er : TA</span>
-          <span><i class="dot dot-Milieu"></i>1er : Milieu</span>
+          <span><i class="dot dot-Pal"></i>Pal</span>
+          <span><i class="dot dot-TA"></i>TA</span>
+          <span><i class="dot dot-Milieu"></i>Milieu</span>
+          <span><i class="dot dot-note"></i>Note</span>
         </div>
       </div>
 
       <div class="section-card" id="calDetailCard"></div>
+      <div class="dev-footer">Développé par <strong>hermanos</strong></div>
     </div>
 
     <!-- ONGLET 2 : SUIVI -->
@@ -1006,6 +1235,35 @@
     </div>
   </div>
 
+  <!-- Bulle flottante Contacter hermanos -->
+  <button class="sav-fab" id="savFabBtn" aria-label="Contacter hermanos">
+    💬 <span>Contacter hermanos</span>
+  </button>
+
+  <!-- Fenêtre SAV -->
+  <div class="sav-modal-backdrop" id="savModal">
+    <div class="sav-modal">
+      <div class="sav-modal-header">
+        <div>
+          <strong>Support · hermanos</strong>
+          <small>Un bug, une idée ou une question ?</small>
+        </div>
+        <button class="sav-close" id="savCloseBtn" aria-label="Fermer">✕</button>
+      </div>
+      <div class="sav-modal-body">
+        <div class="cal-field" style="margin-bottom:10px;">
+          <label for="savName">Votre prénom</label>
+          <input type="text" id="savName" class="cal-input" placeholder="Ex : Julien">
+        </div>
+        <div class="cal-field" style="margin-bottom:10px;">
+          <label for="savMessage">Votre message</label>
+          <textarea id="savMessage" class="note-textarea" placeholder="Expliquez votre demande ou suggestion..."></textarea>
+        </div>
+        <button class="btn-sm-primary" id="savSendBtn" style="width:100%;">Envoyer à hermanos</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Pop-up d'installation -->
   <div class="install-popup" id="installPopup" role="dialog" aria-label="Installer l'application">
     <div class="install-info">
@@ -1024,10 +1282,26 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURATION CONTACT DÉVELOPPEUR (hermanos)
+    // Si vous utilisez Crisp ou Tawk.to pour les notifications en temps réel,
+    // collez leur script juste avant </body> et mettez USE_EXTERNAL_CHAT = true.
+    // Sinon, renseignez votre email ou numéro WhatsApp ci-dessous.
+    // =========================================================================
+    const DEV_NAME = "hermanos";
+    const DEV_EMAIL = ""; // Ex: "votre.email@gmail.com"
+    const DEV_WHATSAPP = ""; // Ex: "33612345678" (sans + ni espaces)
+
     const CYCLES = [
       { id: 0, name: "Cycle 1", startLabel: "Départ Pal", base: ["Pal", "TA", "Milieu"] },
       { id: 1, name: "Cycle 2", startLabel: "Départ TA", base: ["TA", "Milieu", "Pal"] },
       { id: 2, name: "Cycle 3", startLabel: "Départ Milieu", base: ["Milieu", "Pal", "TA"] }
+    ];
+
+    const SHIFTS = [
+      { code: "M", label: "Matin" },
+      { code: "AM", label: "Après-midi" },
+      { code: "N", label: "Nuit" }
     ];
 
     const SHORT_NAME = { Pal: "Pal", TA: "TA", Milieu: "Mil." };
@@ -1061,12 +1335,15 @@
       calStartDate: todayISO,
       calRestDays: 4,
       calStartCycle: 0,
-      calDisplayMode: "first", // "first" | "order" | "cycle"
-      calFilter: "Tous"
+      calShiftPattern: "222", // "222" | "cycle" | "none"
+      calStartShift: 0, // 0=M, 1=AM, 2=N
+      calDisplayMode: "first",
+      calFilter: "Tous",
+      notes: {} // key: "YYYY-MM-DD" -> string
     };
 
     let state = loadState();
-    let activeTab = "calendrier"; // Toujours ouvrir sur le calendrier
+    let activeTab = "calendrier";
     let calSettingsOpen = false;
     let calViewYear = todayDate.getFullYear();
     let calViewMonth = todayDate.getMonth();
@@ -1111,14 +1388,25 @@
       const dayInBlock = ((diffDays % blockLen) + blockLen) % blockLen;
 
       if (dayInBlock >= 6) {
-        return { isRest: true };
+        return { isRest: true, shift: { code: "R", label: "Repos" } };
       }
       const cycleIndex = (((Number(state.calStartCycle) + blockIndex) % 3) + 3) % 3;
+
+      let shift = null;
+      if (state.calShiftPattern === "222") {
+        const shiftIdx = (((Number(state.calStartShift) + Math.floor(dayInBlock / 2)) % 3) + 3) % 3;
+        shift = SHIFTS[shiftIdx];
+      } else if (state.calShiftPattern === "cycle") {
+        const shiftIdx = (((Number(state.calStartShift) + blockIndex) % 3) + 3) % 3;
+        shift = SHIFTS[shiftIdx];
+      }
+
       return {
         isRest: false,
         cycle: cycleIndex,
         day: dayInBlock,
-        postes: getDayPostes(cycleIndex, dayInBlock)
+        postes: getDayPostes(cycleIndex, dayInBlock),
+        shift
       };
     }
 
@@ -1279,6 +1567,8 @@
       document.getElementById("calStartDate").value = state.calStartDate;
       document.getElementById("calRestDays").value = String(state.calRestDays);
       document.getElementById("calStartCycle").value = String(state.calStartCycle);
+      document.getElementById("calShiftPattern").value = state.calShiftPattern;
+      document.getElementById("calStartShift").value = String(state.calStartShift);
 
       document.getElementById("calSettingsPanel").classList.toggle("open", calSettingsOpen);
       document.getElementById("calSettingsToggle").classList.toggle("open", calSettingsOpen);
@@ -1308,14 +1598,19 @@
         const info = getScheduleForDate(iso);
         const isToday = iso === todayISO;
         const isSelected = iso === calSelectedISO;
+        const hasNote = Boolean(state.notes && state.notes[iso] && state.notes[iso].trim());
 
         let tagHtml = `<span class="cal-tag cal-tag-rest">Repos</span>`;
+        let shiftHtml = "";
         let filteredOut = false;
 
         if (!info.isRest) {
           const firstPoste = info.postes[0];
           if (state.calFilter !== "Tous" && firstPoste !== state.calFilter) {
             filteredOut = true;
+          }
+          if (info.shift) {
+            shiftHtml = `<span class="shift-badge shift-${info.shift.code}">${info.shift.code}</span>`;
           }
           if (state.calDisplayMode === "first") {
             tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">${SHORT_NAME[firstPoste]}</span>`;
@@ -1329,7 +1624,11 @@
 
         html += `
           <div class="cal-cell ${info.isRest ? "rest" : ""} ${filteredOut ? "filtered-out" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}" data-iso="${iso}">
-            <div class="cal-day-num">${dayNum}</div>
+            <div class="cal-cell-top">
+              <span class="cal-day-num">${dayNum}</span>
+              ${hasNote ? '<span class="note-dot" title="Note enregistrée"></span>' : ''}
+            </div>
+            ${shiftHtml}
             ${tagHtml}
           </div>
         `;
@@ -1341,10 +1640,15 @@
         cell.addEventListener("click", () => {
           calSelectedISO = cell.dataset.iso;
           renderCalendar();
+          document.getElementById("calDetailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
       });
 
       renderCalendarDetail();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function renderCalendarDetail() {
@@ -1357,38 +1661,109 @@
         year: "numeric"
       });
       const info = getScheduleForDate(calSelectedISO);
+      const existingNote = (state.notes && state.notes[calSelectedISO]) ? state.notes[calSelectedISO] : "";
 
+      const shiftBadge = info.shift
+        ? `<span class="shift-pill-lg shift-${info.shift.code}">${info.shift.label}</span>`
+        : "";
+
+      let bodyHtml = "";
       if (info.isRest) {
-        container.innerHTML = `
-          <div class="cal-detail-title">${dateLabel}</div>
-          <div class="cal-detail-sub" style="margin-bottom:0;">Jour de repos (aucun remplacement prévu)</div>
+        bodyHtml = `
+          <div class="cal-detail-header">
+            <div>
+              <div class="cal-detail-title">${dateLabel}</div>
+              <div class="cal-detail-sub">Jour de repos</div>
+            </div>
+            ${shiftBadge}
+          </div>
         `;
-        return;
+      } else {
+        const cycleObj = CYCLES[info.cycle];
+        bodyHtml = `
+          <div class="cal-detail-header">
+            <div>
+              <div class="cal-detail-title">${dateLabel}</div>
+              <div class="cal-detail-sub">${cycleObj.name} (${cycleObj.startLabel}) · Jour ${info.day + 1}</div>
+            </div>
+            ${shiftBadge}
+          </div>
+          <div class="cal-detail-list">
+            ${info.postes.map((p, i) => `
+              <div class="cal-detail-item">
+                <small>Remp. ${i + 1}</small>
+                <strong class="tag-${p}">${p}</strong>
+              </div>
+            `).join("")}
+          </div>
+          <button class="secondary-btn" id="openInSuiviBtn">Ouvrir ce jour dans le suivi</button>
+        `;
       }
 
-      const cycleObj = CYCLES[info.cycle];
       container.innerHTML = `
-        <div class="cal-detail-title">${dateLabel}</div>
-        <div class="cal-detail-sub">${cycleObj.name} (${cycleObj.startLabel}) · Jour ${info.day + 1}</div>
-        <div class="cal-detail-list">
-          ${info.postes.map((p, i) => `
-            <div class="cal-detail-item">
-              <small>Remp. ${i + 1}</small>
-              <strong class="tag-${p}">${p}</strong>
-            </div>
-          `).join("")}
+        ${bodyHtml}
+        <div class="note-box">
+          <div class="note-box-title">
+            <span>Note du jour (congé, formation, info...)</span>
+          </div>
+          <div class="quick-tags">
+            <button class="quick-tag" data-tag="Congé">🏖️ Congé</button>
+            <button class="quick-tag" data-tag="Formation">🎓 Formation</button>
+            <button class="quick-tag" data-tag="RTT">🕒 RTT</button>
+            <button class="quick-tag" data-tag="Échange poste">🔄 Échange</button>
+          </div>
+          <textarea id="dayNoteInput" class="note-textarea" placeholder="Ex : Congé posé, formation sécurité 8h-12h...">${escapeHtml(existingNote)}</textarea>
+          <div class="note-actions">
+            <button class="btn-sm-primary" id="saveNoteBtn">Enregistrer la note</button>
+            ${existingNote ? '<button class="btn-sm-danger" id="deleteNoteBtn">Effacer</button>' : ''}
+          </div>
         </div>
-        <button class="secondary-btn" id="openInSuiviBtn">Ouvrir ce jour dans le suivi</button>
       `;
 
-      document.getElementById("openInSuiviBtn").addEventListener("click", () => {
-        state.cycle = info.cycle;
-        state.day = info.day;
-        activeTab = "suivi";
-        saveState();
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      const openBtn = document.getElementById("openInSuiviBtn");
+      if (openBtn) {
+        openBtn.addEventListener("click", () => {
+          state.cycle = info.cycle;
+          state.day = info.day;
+          activeTab = "suivi";
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      const noteInput = document.getElementById("dayNoteInput");
+      container.querySelectorAll(".quick-tag").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tag = btn.dataset.tag;
+          noteInput.value = noteInput.value.trim() ? `${noteInput.value.trim()} · ${tag}` : tag;
+          noteInput.focus();
+        });
       });
+
+      document.getElementById("saveNoteBtn").addEventListener("click", () => {
+        const val = noteInput.value.trim();
+        if (!state.notes) state.notes = {};
+        if (val) {
+          state.notes[calSelectedISO] = val;
+          showToast("Note enregistrée");
+        } else {
+          delete state.notes[calSelectedISO];
+          showToast("Note effacée");
+        }
+        saveState();
+        renderCalendar();
+      });
+
+      const delBtn = document.getElementById("deleteNoteBtn");
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          if (state.notes) delete state.notes[calSelectedISO];
+          saveState();
+          showToast("Note effacée");
+          renderCalendar();
+        });
+      }
     }
 
     function render() {
@@ -1511,6 +1886,18 @@
       renderCalendar();
     });
 
+    document.getElementById("calShiftPattern").addEventListener("change", (e) => {
+      state.calShiftPattern = e.target.value;
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById("calStartShift").addEventListener("change", (e) => {
+      state.calStartShift = Number(e.target.value);
+      saveState();
+      renderCalendar();
+    });
+
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       calViewMonth--;
       if (calViewMonth < 0) {
@@ -1534,6 +1921,39 @@
       calViewMonth = todayDate.getMonth();
       calSelectedISO = todayISO;
       renderCalendar();
+    });
+
+    // SAV Modal events
+    const savModal = document.getElementById("savModal");
+    document.getElementById("savFabBtn").addEventListener("click", () => {
+      savModal.classList.add("open");
+    });
+    document.getElementById("savCloseBtn").addEventListener("click", () => {
+      savModal.classList.remove("open");
+    });
+    savModal.addEventListener("click", (e) => {
+      if (e.target === savModal) savModal.classList.remove("open");
+    });
+    document.getElementById("savSendBtn").addEventListener("click", () => {
+      const name = document.getElementById("savName").value.trim() || "Un collègue";
+      const msg = document.getElementById("savMessage").value.trim();
+      if (!msg) {
+        showToast("Écrivez un message avant d'envoyer");
+        return;
+      }
+      const fullText = `[App Remplacements] Message de ${name} :
+${msg}`;
+      if (DEV_WHATSAPP) {
+        window.open(`https://wa.me/${DEV_WHATSAPP}?text=${encodeURIComponent(fullText)}`, "_blank");
+      } else if (DEV_EMAIL) {
+        window.location.href = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Support App Remplacements")}&body=${encodeURIComponent(fullText)}`;
+      } else {
+        showToast("Contact hermanos non configuré (Crisp/Tawk.to ou WhatsApp)");
+        return;
+      }
+      document.getElementById("savMessage").value = "";
+      savModal.classList.remove("open");
+      showToast("Message prêt à être envoyé !");
     });
 
     render();
