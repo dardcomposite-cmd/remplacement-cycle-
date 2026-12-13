@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cycle de Remplacements</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Remplacements">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --pal: #3b82f6;
+      --pal-bg: rgba(59, 130, 246, 0.16);
+      --ta: #f59e0b;
+      --ta-bg: rgba(245, 158, 11, 0.16);
+      --milieu: #10b981;
+      --milieu-bg: rgba(16, 185, 129, 0.16);
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --pal-bg: rgba(59, 130, 246, 0.12);
+      --ta-bg: rgba(245, 158, 11, 0.14);
+      --milieu-bg: rgba(16, 185, 129, 0.12);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 100px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn.install-header-btn {
+      display: none;
+      border-color: var(--pal);
+      color: var(--pal);
+      font-size: 1rem;
+    }
+
+    .icon-btn.install-header-btn.visible {
+      display: flex;
+    }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .main-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .main-tab-btn.active {
+      background: var(--pal);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cycle selector */
+    .cycle-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cycle-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .cycle-btn small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.72rem;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    .cycle-btn.active {
+      border-color: var(--pal);
+      background: var(--pal-bg);
+      color: var(--text);
+    }
+
+    /* Day navigation */
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-arrow {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .day-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .day-pill.active {
+      background: var(--pal);
+      color: #fff;
+    }
+
+    .day-pill.done {
+      border-color: var(--milieu);
+      color: var(--milieu);
+    }
+
+    .day-pill.active.done {
+      background: var(--milieu);
+      color: #fff;
+    }
+
+    /* Progress bar */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .badge-count {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    /* Cards */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.2s, opacity 0.2s;
+      box-shadow: var(--shadow);
+    }
+
+    .card:active {
+      transform: scale(0.99);
+    }
+
+    .card.poste-Pal { border-left: 6px solid var(--pal); }
+    .card.poste-TA { border-left: 6px solid var(--ta); }
+    .card.poste-Milieu { border-left: 6px solid var(--milieu); }
+
+    .card.checked {
+      opacity: 0.65;
+    }
+
+    .card.checked .poste-name {
+      text-decoration: line-through;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .checkbox {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .card.checked .checkbox {
+      background: var(--milieu);
+      border-color: var(--milieu);
+      color: #fff;
+    }
+
+    .remp-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .poste-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .tag-Pal { color: var(--pal); }
+    .tag-TA { color: var(--ta); }
+    .tag-Milieu { color: var(--milieu); }
+
+    .time-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      width: 105px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--pal);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .primary-btn.ready {
+      background: var(--milieu);
+    }
+
+    /* Section card */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr.clickable {
+      cursor: pointer;
+    }
+
+    tr.active-row {
+      background: var(--pal-bg);
+      font-weight: 700;
+    }
+
+    tr.cycle-divider td {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .pill-Pal { background: var(--pal-bg); color: var(--pal); }
+    .pill-TA { background: var(--ta-bg); color: var(--ta); }
+    .pill-Milieu { background: var(--milieu-bg); color: var(--milieu); }
+    .dimmed { opacity: 0.22; }
+
+    /* Calendar Styles */
+    .cal-settings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cal-field.full {
+      grid-column: span 2;
+    }
+
+    .cal-field label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .cal-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-month-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .cal-today-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-cell {
+      background: var(--bg);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      min-height: 58px;
+      padding: 5px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .cal-cell:active {
+      transform: scale(0.96);
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.rest {
+      opacity: 0.45;
+    }
+
+    .cal-cell.today {
+      border-color: var(--text);
+    }
+
+    .cal-cell.selected {
+      border-color: var(--pal);
+      box-shadow: 0 0 0 2px var(--pal-bg);
+    }
+
+    .cal-day-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .cal-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 4px;
+      border-radius: 5px;
+      line-height: 1.1;
+      text-align: center;
+      width: 100%;
+    }
+
+    .cal-tag-Pal { background: var(--pal-bg); color: var(--pal); }
+    .cal-tag-TA { background: var(--ta-bg); color: var(--ta); }
+    .cal-tag-Milieu { background: var(--milieu-bg); color: var(--milieu); }
+    .cal-tag-rest { color: var(--text-muted); font-weight: 600; font-size: 0.62rem; }
+
+    .cal-legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-Pal { background: var(--pal); }
+    .dot-TA { background: var(--ta); }
+    .dot-Milieu { background: var(--milieu); }
+
+    .cal-detail-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      text-transform: capitalize;
+    }
+
+    .cal-detail-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .cal-detail-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cal-detail-item {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .cal-detail-item small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .cal-detail-item strong {
+      font-size: 0.95rem;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Install Popup Banner */
+    .install-popup {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1.5px solid var(--pal);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 200;
+      animation: slideUp 0.25s ease;
+    }
+
+    .install-popup.show {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .install-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .install-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .install-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .install-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-install {
+      background: var(--pal);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-dismiss {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--milieu);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: transform 0.25s ease;
+      z-index: 250;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Cycle de Remplacements</h1>
+        <div class="subtitle">Rotation 3 cycles × 6 jours (Pal · TA · Milieu)</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn install-header-btn" id="headerInstallBtn" aria-label="Installer l'application" title="Installer l'application">⬇️</button>
+        <button class="icon-btn" id="themeBtn" aria-label="Changer de thème">☀️</button>
+      </div>
+    </header>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" data-tab="suivi">Suivi du jour</button>
+      <button class="main-tab-btn" data-tab="calendrier">Calendrier</button>
+    </div>
+
+    <!-- ONGLET 1 : SUIVI -->
+    <div class="tab-panel active" id="tab-suivi">
+      <div class="cycle-selector" id="cycleSelector"></div>
+
+      <div class="day-nav">
+        <button class="nav-arrow" id="prevDayBtn" aria-label="Jour précédent">‹</button>
+        <div class="day-pills" id="dayPills"></div>
+        <button class="nav-arrow" id="nextDayBtn" aria-label="Jour suivant">›</button>
+      </div>
+
+      <div class="progress-header">
+        <span id="activeTitle">Cycle 1 · Jour 1</span>
+        <span class="badge-count" id="progressBadge">0 / 3 faits</span>
+      </div>
+
+      <div class="cards" id="cardsContainer"></div>
+
+      <button class="primary-btn" id="validateBtn">Valider J1 et passer à J2</button>
+
+      <div class="section-card">
+        <div class="table-controls">
+          <div class="segmented">
+            <button class="seg-btn active" data-view="6">Cycle actif (6j)</button>
+            <button class="seg-btn" data-view="18">3 cycles (18j)</button>
+          </div>
+          <div class="filters" id="filters">
+            <button class="filter-btn active" data-filter="Tous">Tous</button>
+            <button class="filter-btn" data-filter="Pal">Pal</button>
+            <button class="filter-btn" data-filter="TA">TA</button>
+            <button class="filter-btn" data-filter="Milieu">Milieu</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Jour</th>
+              <th>Remp. 1</th>
+              <th>Remp. 2</th>
+              <th>Remp. 3</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ONGLET 2 : CALENDRIER -->
+    <div class="tab-panel" id="tab-calendrier">
+      <div class="section-card">
+        <div class="cal-settings">
+          <div class="cal-field">
+            <label for="calStartDate">Date de début (J1)</label>
+            <input type="date" id="calStartDate" class="cal-input">
+          </div>
+          <div class="cal-field">
+            <label for="calRestDays">Repos après 6j</label>
+            <select id="calRestDays" class="cal-input">
+              <option value="0">0 jour (continu)</option>
+              <option value="1">1 jour de repos</option>
+              <option value="2">2 jours de repos</option>
+              <option value="3">3 jours de repos</option>
+              <option value="4">4 jours de repos</option>
+              <option value="5">5 jours de repos</option>
+              <option value="6">6 jours de repos</option>
+            </select>
+          </div>
+          <div class="cal-field full">
+            <label for="calStartCycle">Cycle de départ à cette date</label>
+            <select id="calStartCycle" class="cal-input">
+              <option value="0">Cycle 1 — Départ Pal</option>
+              <option value="1">Cycle 2 — Départ TA</option>
+              <option value="2">Cycle 3 — Départ Milieu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cal-header">
+          <button class="nav-arrow" id="prevMonthBtn" aria-label="Mois précédent">‹</button>
+          <div class="cal-month-title" id="calMonthTitle">Décembre 2026</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="cal-today-btn" id="calTodayBtn">Auj.</button>
+            <button class="nav-arrow" id="nextMonthBtn" aria-label="Mois suivant">›</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+
+        <div class="cal-legend">
+          <span><i class="dot dot-Pal"></i>Remp. 1 : Pal</span>
+          <span><i class="dot dot-TA"></i>Remp. 1 : TA</span>
+          <span><i class="dot dot-Milieu"></i>Remp. 1 : Milieu</span>
+        </div>
+      </div>
+
+      <div class="section-card" id="calDetailCard"></div>
+    </div>
+  </div>
+
+  <!-- Pop-up d'installation -->
+  <div class="install-popup" id="installPopup" role="dialog" aria-label="Installer l'application">
+    <div class="install-info">
+      <img src="icon-192.png" alt="Icône Remplacements" class="install-icon">
+      <div>
+        <div class="install-title">Installer l'application</div>
+        <div class="install-desc" id="installDesc">Accès rapide plein écran et mode hors-ligne</div>
+      </div>
+    </div>
+    <div class="install-actions">
+      <button class="btn-install" id="installConfirmBtn">Installer</button>
+      <button class="btn-dismiss" id="installDismissBtn" aria-label="Fermer">✕</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CYCLES = [
+      { id: 0, name: "Cycle 1", startLabel: "Départ Pal", base: ["Pal", "TA", "Milieu"] },
+      { id: 1, name: "Cycle 2", startLabel: "Départ TA", base: ["TA", "Milieu", "Pal"] },
+      { id: 2, name: "Cycle 3", startLabel: "Départ Milieu", base: ["Milieu", "Pal", "TA"] }
+    ];
+
+    const STORAGE_KEY = "remplacements_cycle_v2";
+
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISODate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    const todayDate = new Date();
+    const todayISO = toISODate(todayDate);
+
+    const defaultState = {
+      activeTab: "suivi",
+      cycle: 0,
+      day: 0,
+      checks: {},
+      times: ["Pause 1", "Pause 2", "Pause 3"],
+      view: "6",
+      filter: "Tous",
+      theme: "dark",
+      calStartDate: todayISO,
+      calRestDays: 4,
+      calStartCycle: 0
+    };
+
+    let state = loadState();
+    let calViewYear = todayDate.getFullYear();
+    let calViewMonth = todayDate.getMonth();
+    let calSelectedISO = todayISO;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDayPostes(cycleIndex, dayIndex) {
+      const base = CYCLES[cycleIndex].base;
+      const shift = dayIndex % 3;
+      return [
+        base[(3 - shift) % 3],
+        base[(4 - shift) % 3],
+        base[(5 - shift) % 3]
+      ];
+    }
+
+    function getChecks(c, d) {
+      const key = `${c}-${d}`;
+      if (!state.checks[key]) state.checks[key] = [false, false, false];
+      return state.checks[key];
+    }
+
+    function getScheduleForDate(isoStr) {
+      const start = parseISODate(state.calStartDate);
+      const target = parseISODate(isoStr);
+      const diffDays = Math.round((target - start) / 86400000);
+      const blockLen = 6 + Number(state.calRestDays);
+      // Modulo mathématique positif même pour les dates avant la date de début
+      const blockIndex = Math.floor(diffDays / blockLen);
+      const dayInBlock = ((diffDays % blockLen) + blockLen) % blockLen;
+
+      if (dayInBlock >= 6) {
+        return { isRest: true };
+      }
+      const cycleIndex = (((Number(state.calStartCycle) + blockIndex) % 3) + 3) % 3;
+      return {
+        isRest: false,
+        cycle: cycleIndex,
+        day: dayInBlock,
+        postes: getDayPostes(cycleIndex, dayInBlock)
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function renderTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `tab-${state.activeTab}`);
+      });
+    }
+
+    function renderCycleSelector() {
+      const container = document.getElementById("cycleSelector");
+      container.innerHTML = CYCLES.map(c => `
+        <button class="cycle-btn ${state.cycle === c.id ? "active" : ""}" data-cycle="${c.id}">
+          ${c.name}
+          <small>${c.startLabel}</small>
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".cycle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cycle = Number(btn.dataset.cycle);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderDayPills() {
+      const container = document.getElementById("dayPills");
+      container.innerHTML = Array.from({ length: 6 }, (_, d) => {
+        const checks = getChecks(state.cycle, d);
+        const isDone = checks.every(Boolean);
+        return `<button class="day-pill ${state.day === d ? "active" : ""} ${isDone ? "done" : ""}" data-day="${d}">J${d + 1}</button>`;
+      }).join("");
+
+      container.querySelectorAll(".day-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.day = Number(btn.dataset.day);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderCards() {
+      const postes = getDayPostes(state.cycle, state.day);
+      const checks = getChecks(state.cycle, state.day);
+      const doneCount = checks.filter(Boolean).length;
+
+      document.getElementById("activeTitle").textContent =
+        `${CYCLES[state.cycle].name} (${CYCLES[state.cycle].startLabel}) · Jour ${state.day + 1}`;
+      document.getElementById("progressBadge").textContent = `${doneCount} / 3 faits`;
+
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = postes.map((poste, idx) => `
+        <div class="card poste-${poste} ${checks[idx] ? "checked" : ""}" data-idx="${idx}">
+          <div class="card-left">
+            <div class="checkbox">${checks[idx] ? "✓" : ""}</div>
+            <div>
+              <div class="remp-label">Remplacement ${idx + 1}</div>
+              <div class="poste-name tag-${poste}">${poste}</div>
+            </div>
+          </div>
+          <input class="time-input" type="text" value="${state.times[idx]}" data-time-idx="${idx}" aria-label="Horaire remplacement ${idx + 1}">
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.classList.contains("time-input")) return;
+          const idx = Number(card.dataset.idx);
+          const arr = getChecks(state.cycle, state.day);
+          arr[idx] = !arr[idx];
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll(".time-input").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.timeIdx);
+          state.times[idx] = e.target.value;
+          saveState();
+        });
+      });
+
+      const validateBtn = document.getElementById("validateBtn");
+      validateBtn.classList.toggle("ready", doneCount === 3);
+      if (state.day === 5) {
+        const nextCycle = (state.cycle + 1) % 3;
+        validateBtn.textContent = `Valider J6 et passer au ${CYCLES[nextCycle].name} (${CYCLES[nextCycle].startLabel})`;
+      } else {
+        validateBtn.textContent = `Valider J${state.day + 1} et passer à J${state.day + 2}`;
+      }
+    }
+
+    function renderTable() {
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === state.view);
+      });
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === state.filter);
+      });
+
+      const tbody = document.getElementById("scheduleBody");
+      const cyclesToShow = state.view === "18" ? [0, 1, 2] : [state.cycle];
+      let html = "";
+
+      cyclesToShow.forEach(c => {
+        if (state.view === "18") {
+          html += `<tr class="cycle-divider"><td colspan="4">${CYCLES[c].name} — ${CYCLES[c].startLabel}</td></tr>`;
+        }
+        for (let d = 0; d < 6; d++) {
+          const postes = getDayPostes(c, d);
+          const isActive = c === state.cycle && d === state.day;
+          const cells = postes.map(p => {
+            const dim = state.filter !== "Tous" && state.filter !== p ? "dimmed" : "";
+            return `<td><span class="pill pill-${p} ${dim}">${p}</span></td>`;
+          }).join("");
+          html += `
+            <tr class="clickable ${isActive ? "active-row" : ""}" data-c="${c}" data-d="${d}">
+              <td>J${d + 1}${isActive ? " ●" : ""}</td>
+              ${cells}
+            </tr>
+          `;
+        }
+      });
+
+      tbody.innerHTML = html;
+      tbody.querySelectorAll("tr.clickable").forEach(row => {
+        row.addEventListener("click", () => {
+          state.cycle = Number(row.dataset.c);
+          state.day = Number(row.dataset.d);
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderCalendar() {
+      document.getElementById("calStartDate").value = state.calStartDate;
+      document.getElementById("calRestDays").value = String(state.calRestDays);
+      document.getElementById("calStartCycle").value = String(state.calStartCycle);
+
+      const monthDate = new Date(calViewYear, calViewMonth, 1);
+      const monthName = monthDate.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+      document.getElementById("calMonthTitle").textContent = monthName;
+
+      // Lundi = 0 ... Dimanche = 6
+      const firstWeekday = (monthDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      let html = "";
+      for (let i = 0; i < firstWeekday; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const dObj = new Date(calViewYear, calViewMonth, dayNum);
+        const iso = toISODate(dObj);
+        const info = getScheduleForDate(iso);
+        const isToday = iso === todayISO;
+        const isSelected = iso === calSelectedISO;
+
+        let tagHtml = `<span class="cal-tag cal-tag-rest">Repos</span>`;
+        if (!info.isRest) {
+          const firstPoste = info.postes[0];
+          tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">C${info.cycle + 1}·J${info.day + 1}</span>`;
+        }
+
+        html += `
+          <div class="cal-cell ${info.isRest ? "rest" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}" data-iso="${iso}">
+            <div class="cal-day-num">${dayNum}</div>
+            ${tagHtml}
+          </div>
+        `;
+      }
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = html;
+      grid.querySelectorAll(".cal-cell[data-iso]").forEach(cell => {
+        cell.addEventListener("click", () => {
+          calSelectedISO = cell.dataset.iso;
+          renderCalendar();
+        });
+      });
+
+      renderCalendarDetail();
+    }
+
+    function renderCalendarDetail() {
+      const container = document.getElementById("calDetailCard");
+      const dObj = parseISODate(calSelectedISO);
+      const dateLabel = dObj.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      const info = getScheduleForDate(calSelectedISO);
+
+      if (info.isRest) {
+        container.innerHTML = `
+          <div class="cal-detail-title">${dateLabel}</div>
+          <div class="cal-detail-sub" style="margin-bottom:0;">Jour de repos (aucun remplacement prévu)</div>
+        `;
+        return;
+      }
+
+      const cycleObj = CYCLES[info.cycle];
+      container.innerHTML = `
+        <div class="cal-detail-title">${dateLabel}</div>
+        <div class="cal-detail-sub">${cycleObj.name} (${cycleObj.startLabel}) · Jour ${info.day + 1}</div>
+        <div class="cal-detail-list">
+          ${info.postes.map((p, i) => `
+            <div class="cal-detail-item">
+              <small>Remp. ${i + 1}</small>
+              <strong class="tag-${p}">${p}</strong>
+            </div>
+          `).join("")}
+        </div>
+        <button class="secondary-btn" id="openInSuiviBtn">Ouvrir ce jour dans le suivi</button>
+      `;
+
+      document.getElementById("openInSuiviBtn").addEventListener("click", () => {
+        state.cycle = info.cycle;
+        state.day = info.day;
+        state.activeTab = "suivi";
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    function render() {
+      renderTheme();
+      renderTabs();
+      renderCycleSelector();
+      renderDayPills();
+      renderCards();
+      renderTable();
+      renderCalendar();
+    }
+
+    // Events
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        renderTabs();
+        if (state.activeTab === "calendrier") renderCalendar();
+      });
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      renderTheme();
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      if (state.day > 0) {
+        state.day--;
+      } else {
+        state.cycle = (state.cycle + 2) % 3;
+        state.day = 5;
+        showToast(`Retour au ${CYCLES[state.cycle].name} · J6`);
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      if (state.day < 5) {
+        state.day++;
+      } else {
+        state.cycle = (state.cycle + 1) % 3;
+        state.day = 0;
+        showToast(`Passage au ${CYCLES[state.cycle].name} (${CYCLES[state.cycle].startLabel})`);
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("validateBtn").addEventListener("click", () => {
+      state.checks[`${state.cycle}-${state.day}`] = [true, true, true];
+      if (state.day < 5) {
+        state.day++;
+        showToast(`Journée validée · Passage à J${state.day + 1}`);
+      } else {
+        state.cycle = (state.cycle + 1) % 3;
+        state.day = 0;
+        showToast(`Cycle terminé ! Passage au ${CYCLES[state.cycle].name} (${CYCLES[state.cycle].startLabel})`);
+      }
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        saveState();
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        saveState();
+        renderTable();
+      });
+    });
+
+    // Calendar events
+    document.getElementById("calStartDate").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      state.calStartDate = e.target.value;
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById("calRestDays").addEventListener("change", (e) => {
+      state.calRestDays = Number(e.target.value);
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById("calStartCycle").addEventListener("change", (e) => {
+      state.calStartCycle = Number(e.target.value);
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      calViewMonth--;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear--;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      calViewMonth++;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear++;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("calTodayBtn").addEventListener("click", () => {
+      calViewYear = todayDate.getFullYear();
+      calViewMonth = todayDate.getMonth();
+      calSelectedISO = todayISO;
+      renderCalendar();
+    });
+
+    render();
+
+    // --- PWA Service Worker & Pop-up d'installation ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installPopup = document.getElementById("installPopup");
+    const installDesc = document.getElementById("installDesc");
+    const installConfirmBtn = document.getElementById("installConfirmBtn");
+    const installDismissBtn = document.getElementById("installDismissBtn");
+    const headerInstallBtn = document.getElementById("headerInstallBtn");
+
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installPopup.classList.remove("show");
+      headerInstallBtn.classList.remove("visible");
+      if (outcome === "accepted") {
+        showToast("Installation lancée !");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      headerInstallBtn.classList.add("visible");
+      if (!sessionStorage.getItem("install_dismissed")) {
+        installPopup.classList.add("show");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installPopup.classList.remove("show");
+      headerInstallBtn.classList.remove("visible");
+      deferredPrompt = null;
+      showToast("Application installée !");
+    });
+
+    installConfirmBtn.addEventListener("click", triggerInstall);
+    headerInstallBtn.addEventListener("click", triggerInstall);
+
+    installDismissBtn.addEventListener("click", () => {
+      installPopup.classList.remove("show");
+      sessionStorage.setItem("install_dismissed", "1");
+    });
+
+    if (isIOS && !isStandalone && !sessionStorage.getItem("install_dismissed")) {
+      installDesc.textContent = "Appuyez sur Partager puis « Sur l'écran d'accueil »";
+      installConfirmBtn.style.display = "none";
+      installPopup.classList.add("show");
+    }
+  </script>
+</body>
+</html>
