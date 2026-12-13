@@ -28,6 +28,8 @@
       --shift-m: #38bdf8;
       --shift-am: #fb923c;
       --shift-n: #a78bfa;
+      --shift-j12: #2dd4bf;
+      --shift-n12: #c084fc;
       --note-dot: #f43f5e;
       --radius: 16px;
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
@@ -46,6 +48,8 @@
       --shift-m: #0284c7;
       --shift-am: #ea580c;
       --shift-n: #7c3aed;
+      --shift-j12: #0d9488;
+      --shift-n12: #9333ea;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
 
@@ -547,8 +551,12 @@
       grid-column: span 2;
     }
 
+    .cal-field.hidden {
+      display: none;
+    }
+
     .cal-field label {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
       font-weight: 600;
       text-transform: uppercase;
@@ -561,7 +569,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       width: 100%;
     }
@@ -573,6 +581,10 @@
       gap: 8px;
       margin-bottom: 12px;
       flex-wrap: wrap;
+    }
+
+    .cal-filter-row.hidden {
+      display: none;
     }
 
     .cal-filter-label {
@@ -686,16 +698,24 @@
     }
 
     .shift-badge {
-      font-size: 0.6rem;
+      font-size: 0.62rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+      letter-spacing: 0.01em;
       line-height: 1;
+    }
+
+    .shift-badge.big {
+      font-size: 0.72rem;
+      padding: 3px 5px;
+      border-radius: 6px;
+      background: var(--surface-2);
     }
 
     .shift-M { color: var(--shift-m); }
     .shift-AM { color: var(--shift-am); }
     .shift-N { color: var(--shift-n); }
+    .shift-J12 { color: var(--shift-j12); }
+    .shift-N12 { color: var(--shift-n12); }
     .shift-R { color: var(--text-muted); }
 
     .cal-tag {
@@ -894,7 +914,6 @@
       cursor: pointer;
     }
 
-    /* Footer contact button */
     .dev-footer {
       text-align: center;
       margin-top: 8px;
@@ -1084,7 +1103,7 @@
     <header>
       <div>
         <h1>Cycle de Remplacements</h1>
-        <div class="subtitle">Rotation 3 cycles × 6 jours (Pal · TA · Milieu)</div>
+        <div class="subtitle">Horaires postés &amp; roulements (Pal · TA · Milieu)</div>
       </div>
       <div class="header-actions">
         <button class="icon-btn install-header-btn" id="headerInstallBtn" aria-label="Installer l'application" title="Installer l'application">⬇️</button>
@@ -1110,11 +1129,25 @@
         </div>
 
         <div class="cal-settings" id="calSettingsPanel">
+          <div class="cal-field full">
+            <label for="calShiftPattern">Rythme horaire posté</label>
+            <select id="calShiftPattern" class="cal-input">
+              <option value="5x8">5×8 (2 Matin · 2 AM · 2 Nuit)</option>
+              <option value="3x8">3×8 (Semaines Matin / AM / Nuit)</option>
+              <option value="2x8">2×8 (Semaines Matin / AM)</option>
+              <option value="vsd">VSD (Ven · Sam · Dim)</option>
+              <option value="we">WE (Sam · Dim)</option>
+              <option value="vsd_we_6m">Saisonnier : 6 mois VSD (M·M·N) / 6 mois WE 2×12</option>
+              <option value="none">Masquer les horaires</option>
+            </select>
+          </div>
+
           <div class="cal-field">
             <label for="calStartDate">Date de début (J1)</label>
             <input type="date" id="calStartDate" class="cal-input">
           </div>
-          <div class="cal-field">
+
+          <div class="cal-field" id="fieldRestDays">
             <label for="calRestDays">Repos après 6j</label>
             <select id="calRestDays" class="cal-input">
               <option value="0">0 jour (continu)</option>
@@ -1126,33 +1159,70 @@
               <option value="6">6 jours de repos</option>
             </select>
           </div>
-          <div class="cal-field full">
-            <label for="calStartCycle">Cycle de départ à cette date</label>
-            <select id="calStartCycle" class="cal-input">
-              <option value="0">Cycle 1 — Départ Pal</option>
-              <option value="1">Cycle 2 — Départ TA</option>
-              <option value="2">Cycle 3 — Départ Milieu</option>
-            </select>
-          </div>
-          <div class="cal-field">
-            <label for="calShiftPattern">Rythme horaire posté</label>
-            <select id="calShiftPattern" class="cal-input">
-              <option value="222">2 Matin · 2 AM · 2 Nuit</option>
-              <option value="cycle">6j Matin → 6j AM → 6j Nuit</option>
-              <option value="none">Masquer les horaires</option>
-            </select>
-          </div>
-          <div class="cal-field">
-            <label for="calStartShift">Horaire de départ (J1)</label>
+
+          <div class="cal-field" id="fieldStartShift">
+            <label for="calStartShift">Horaire de départ</label>
             <select id="calStartShift" class="cal-input">
               <option value="0">Matin</option>
               <option value="1">Après-midi</option>
               <option value="2">Nuit</option>
             </select>
           </div>
+
+          <div class="cal-field hidden" id="field3x8Order">
+            <label for="cal3x8Order">Sens du roulement 3×8</label>
+            <select id="cal3x8Order" class="cal-input">
+              <option value="M-AM-N">Matin → AM → Nuit</option>
+              <option value="M-N-AM">Matin → Nuit → AM</option>
+            </select>
+          </div>
+
+          <div class="cal-field hidden" id="fieldVsdMode">
+            <label for="calVsdMode">Type de VSD</label>
+            <select id="calVsdMode" class="cal-input">
+              <option value="fixe_mmn">Fixe : Ven M · Sam M · Dim N</option>
+              <option value="fixe_m">Fixe : Matin (V·S·D)</option>
+              <option value="fixe_n">Fixe : Nuit (V·S·D)</option>
+              <option value="rot_mn">Roulement : 1 WE Matin / 1 WE Nuit</option>
+            </select>
+          </div>
+
+          <div class="cal-field hidden" id="fieldWeMode">
+            <label for="calWeMode">Type de WE</label>
+            <select id="calWeMode" class="cal-input">
+              <option value="2x12">2×12h (Sam 5-17 · Dim 17-5)</option>
+              <option value="fixe_m">Fixe : Matin (Sam · Dim)</option>
+              <option value="fixe_n">Fixe : Nuit (Sam · Dim)</option>
+              <option value="rot_mn">Roulement : 1 WE Matin / 1 WE Nuit</option>
+            </select>
+          </div>
+
+          <div class="cal-field full hidden" id="fieldSeasonStart">
+            <label for="calSeasonVsdStart">Début de la période 6 mois VSD (M·M·N)</label>
+            <select id="calSeasonVsdStart" class="cal-input">
+              <option value="0">Janvier → Juin (VSD) · Juillet → Déc (2×12)</option>
+              <option value="1">Février → Juillet (VSD) · Août → Jan (2×12)</option>
+              <option value="2">Mars → Août (VSD) · Sept → Fév (2×12)</option>
+              <option value="3">Avril → Septembre (VSD) · Oct → Mars (2×12)</option>
+              <option value="4">Mai → Octobre (VSD) · Nov → Avr (2×12)</option>
+              <option value="5">Juin → Novembre (VSD) · Déc → Mai (2×12)</option>
+              <option value="6">Juillet → Décembre (VSD) · Jan → Juin (2×12)</option>
+              <option value="9">Octobre → Mars (VSD) · Avr → Sept (2×12)</option>
+            </select>
+          </div>
+
+          <div class="cal-field full">
+            <label for="calStartCycle">Cycle de départ à cette date (Remplacements)</label>
+            <select id="calStartCycle" class="cal-input">
+              <option value="none">Pas de remplacements</option>
+              <option value="0">Cycle 1 — Départ Pal</option>
+              <option value="1">Cycle 2 — Départ TA</option>
+              <option value="2">Cycle 3 — Départ Milieu</option>
+            </select>
+          </div>
         </div>
 
-        <div class="cal-filter-row">
+        <div class="cal-filter-row" id="calFilterRow">
           <span class="cal-filter-label">Mettre en avant :</span>
           <div class="filters" id="calFilters">
             <button class="filter-btn active" data-cal-filter="Tous">Tous</button>
@@ -1176,7 +1246,7 @@
         </div>
         <div class="cal-grid" id="calGrid"></div>
 
-        <div class="cal-legend">
+        <div class="cal-legend" id="calLegend">
           <span><i class="dot dot-Pal"></i>Pal</span>
           <span><i class="dot dot-TA"></i>TA</span>
           <span><i class="dot dot-Milieu"></i>Milieu</span>
@@ -1282,15 +1352,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION CONTACT DÉVELOPPEUR (hermanos)
-    // Si vous utilisez Crisp ou Tawk.to pour les notifications en temps réel,
-    // collez leur script juste avant </body> et mettez USE_EXTERNAL_CHAT = true.
-    // Sinon, renseignez votre email ou numéro WhatsApp ci-dessous.
-    // =========================================================================
     const DEV_NAME = "hermanos";
-    const DEV_EMAIL = ""; // Ex: "votre.email@gmail.com"
-    const DEV_WHATSAPP = ""; // Ex: "33612345678" (sans + ni espaces)
+    const DEV_EMAIL = "";
+    const DEV_WHATSAPP = "";
 
     const CYCLES = [
       { id: 0, name: "Cycle 1", startLabel: "Départ Pal", base: ["Pal", "TA", "Milieu"] },
@@ -1298,15 +1362,17 @@
       { id: 2, name: "Cycle 3", startLabel: "Départ Milieu", base: ["Milieu", "Pal", "TA"] }
     ];
 
-    const SHIFTS = [
-      { code: "M", label: "Matin" },
-      { code: "AM", label: "Après-midi" },
-      { code: "N", label: "Nuit" }
-    ];
+    const SHIFTS = {
+      M:   { code: "M",   label: "Matin", cls: "shift-M" },
+      AM:  { code: "AM",  label: "Après-midi", cls: "shift-AM" },
+      N:   { code: "N",   label: "Nuit", cls: "shift-N" },
+      J12: { code: "5-17", label: "2×12 Jour (5h-17h)", cls: "shift-J12" },
+      N12: { code: "17-5", label: "2×12 Nuit (17h-5h)", cls: "shift-N12" },
+      R:   { code: "R",   label: "Repos", cls: "shift-R" }
+    };
 
     const SHORT_NAME = { Pal: "Pal", TA: "TA", Milieu: "Mil." };
     const INITIAL = { Pal: "P", TA: "T", Milieu: "M" };
-
     const STORAGE_KEY = "remplacements_cycle_v2";
 
     function toISODate(d) {
@@ -1319,6 +1385,13 @@
     function parseISODate(str) {
       const [y, m, d] = str.split("-").map(Number);
       return new Date(y, m - 1, d);
+    }
+
+    function getMonday(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const dow = (copy.getDay() + 6) % 7; // 0=Mon..6=Sun
+      copy.setDate(copy.getDate() - dow);
+      return copy;
     }
 
     const todayDate = new Date();
@@ -1334,15 +1407,24 @@
       theme: "dark",
       calStartDate: todayISO,
       calRestDays: 4,
-      calStartCycle: 0,
-      calShiftPattern: "222", // "222" | "cycle" | "none"
+      calStartCycle: "0", // "none" | "0" | "1" | "2"
+      calShiftPattern: "5x8", // "5x8" | "3x8" | "2x8" | "vsd" | "we" | "vsd_we_6m" | "none"
       calStartShift: 0, // 0=M, 1=AM, 2=N
+      cal3x8Order: "M-AM-N",
+      calVsdMode: "fixe_mmn",
+      calWeMode: "2x12",
+      calSeasonVsdStart: 3, // Avril par défaut (Avril->Sept VSD, Oct->Mars 2x12)
       calDisplayMode: "first",
       calFilter: "Tous",
-      notes: {} // key: "YYYY-MM-DD" -> string
+      notes: {}
     };
 
     let state = loadState();
+    // Migration anciens valeurs
+    if (state.calShiftPattern === "222") state.calShiftPattern = "5x8";
+    if (state.calShiftPattern === "cycle") state.calShiftPattern = "3x8";
+    state.calStartCycle = String(state.calStartCycle);
+
     let activeTab = "calendrier";
     let calSettingsOpen = false;
     let calViewYear = todayDate.getFullYear();
@@ -1383,30 +1465,133 @@
       const start = parseISODate(state.calStartDate);
       const target = parseISODate(isoStr);
       const diffDays = Math.round((target - start) / 86400000);
-      const blockLen = 6 + Number(state.calRestDays);
-      const blockIndex = Math.floor(diffDays / blockLen);
-      const dayInBlock = ((diffDays % blockLen) + blockLen) % blockLen;
+      const dow = (target.getDay() + 6) % 7; // 0=Lun, 1=Mar, 2=Mer, 3=Jeu, 4=Ven, 5=Sam, 6=Dim
+      const weekDiff = Math.floor((getMonday(target) - getMonday(start)) / (7 * 86400000));
 
-      if (dayInBlock >= 6) {
-        return { isRest: true, shift: { code: "R", label: "Repos" } };
+      const hasReplacements = state.calStartCycle !== "none";
+      let repInfo = null;
+
+      // Calcul des remplacements (uniquement si activé)
+      if (hasReplacements) {
+        const blockLen = 6 + Number(state.calRestDays);
+        const blockIndex = Math.floor(diffDays / blockLen);
+        const dayInBlock = ((diffDays % blockLen) + blockLen) % blockLen;
+        if (dayInBlock < 6) {
+          const cycleIndex = (((Number(state.calStartCycle) + blockIndex) % 3) + 3) % 3;
+          repInfo = {
+            cycle: cycleIndex,
+            day: dayInBlock,
+            postes: getDayPostes(cycleIndex, dayInBlock)
+          };
+        }
       }
-      const cycleIndex = (((Number(state.calStartCycle) + blockIndex) % 3) + 3) % 3;
 
+      // Calcul de l'horaire posté selon le rythme choisi
+      const pattern = state.calShiftPattern;
       let shift = null;
-      if (state.calShiftPattern === "222") {
-        const shiftIdx = (((Number(state.calStartShift) + Math.floor(dayInBlock / 2)) % 3) + 3) % 3;
-        shift = SHIFTS[shiftIdx];
-      } else if (state.calShiftPattern === "cycle") {
-        const shiftIdx = (((Number(state.calStartShift) + blockIndex) % 3) + 3) % 3;
-        shift = SHIFTS[shiftIdx];
+      let isRest = false;
+
+      if (pattern === "5x8") {
+        const blockLen = 6 + Number(state.calRestDays);
+        const dayInBlock = ((diffDays % blockLen) + blockLen) % blockLen;
+        if (dayInBlock >= 6) {
+          isRest = true;
+          shift = SHIFTS.R;
+        } else {
+          const arr = [SHIFTS.M, SHIFTS.AM, SHIFTS.N];
+          const idx = (((Number(state.calStartShift) + Math.floor(dayInBlock / 2)) % 3) + 3) % 3;
+          shift = arr[idx];
+        }
+      } else if (pattern === "3x8") {
+        if (dow >= 5) {
+          isRest = true;
+          shift = SHIFTS.R;
+        } else {
+          const order = state.cal3x8Order === "M-N-AM"
+            ? [SHIFTS.M, SHIFTS.N, SHIFTS.AM]
+            : [SHIFTS.M, SHIFTS.AM, SHIFTS.N];
+          const startShiftObj = [SHIFTS.M, SHIFTS.AM, SHIFTS.N][Number(state.calStartShift)] || SHIFTS.M;
+          const startPos = order.indexOf(startShiftObj);
+          const idx = (((startPos + weekDiff) % 3) + 3) % 3;
+          shift = order[idx];
+        }
+      } else if (pattern === "2x8") {
+        if (dow >= 5) {
+          isRest = true;
+          shift = SHIFTS.R;
+        } else {
+          const arr = [SHIFTS.M, SHIFTS.AM];
+          const startIdx = Number(state.calStartShift) === 1 ? 1 : 0;
+          const idx = (((startIdx + weekDiff) % 2) + 2) % 2;
+          shift = arr[idx];
+        }
+      } else if (pattern === "vsd") {
+        if (dow < 4) {
+          isRest = true;
+          shift = SHIFTS.R;
+        } else {
+          if (state.calVsdMode === "fixe_mmn") {
+            shift = dow === 6 ? SHIFTS.N : SHIFTS.M;
+          } else if (state.calVsdMode === "fixe_m") {
+            shift = SHIFTS.M;
+          } else if (state.calVsdMode === "fixe_n") {
+            shift = SHIFTS.N;
+          } else {
+            const startIdx = Number(state.calStartShift) === 2 ? 1 : 0;
+            const idx = (((startIdx + weekDiff) % 2) + 2) % 2;
+            shift = idx === 0 ? SHIFTS.M : SHIFTS.N;
+          }
+        }
+      } else if (pattern === "we") {
+        if (dow < 5) {
+          isRest = true;
+          shift = SHIFTS.R;
+        } else {
+          if (state.calWeMode === "2x12") {
+            shift = dow === 5 ? SHIFTS.J12 : SHIFTS.N12;
+          } else if (state.calWeMode === "fixe_m") {
+            shift = SHIFTS.M;
+          } else if (state.calWeMode === "fixe_n") {
+            shift = SHIFTS.N;
+          } else {
+            const startIdx = Number(state.calStartShift) === 2 ? 1 : 0;
+            const idx = (((startIdx + weekDiff) % 2) + 2) % 2;
+            shift = idx === 0 ? SHIFTS.M : SHIFTS.N;
+          }
+        }
+      } else if (pattern === "vsd_we_6m") {
+        const m = target.getMonth(); // 0..11
+        const vsdStart = Number(state.calSeasonVsdStart);
+        const offsetMonth = ((m - vsdStart) % 12 + 12) % 12;
+        const isVsdSeason = offsetMonth < 6;
+        if (isVsdSeason) {
+          if (dow < 4) {
+            isRest = true;
+            shift = SHIFTS.R;
+          } else {
+            shift = dow === 6 ? SHIFTS.N : SHIFTS.M; // Ven M, Sam M, Dim N
+          }
+        } else {
+          if (dow < 5) {
+            isRest = true;
+            shift = SHIFTS.R;
+          } else {
+            shift = dow === 5 ? SHIFTS.J12 : SHIFTS.N12; // Sam 5-17, Dim 17-5
+          }
+        }
+      } else if (pattern === "none") {
+        isRest = hasReplacements ? !repInfo : false;
+        shift = isRest ? SHIFTS.R : null;
       }
+
+      // Si repos horaire, pas de remplacement affiché ce jour-là
+      if (isRest) repInfo = null;
 
       return {
-        isRest: false,
-        cycle: cycleIndex,
-        day: dayInBlock,
-        postes: getDayPostes(cycleIndex, dayInBlock),
-        shift
+        isRest,
+        shift,
+        hasReplacements,
+        repInfo
       };
     }
 
@@ -1563,12 +1748,40 @@
       });
     }
 
+    function updateSettingsVisibility() {
+      const p = state.calShiftPattern;
+      const showRest = p === "5x8" || (p === "none" && state.calStartCycle !== "none");
+      const showStartShift =
+        p === "5x8" ||
+        p === "3x8" ||
+        p === "2x8" ||
+        (p === "vsd" && state.calVsdMode === "rot_mn") ||
+        (p === "we" && state.calWeMode === "rot_mn");
+
+      document.getElementById("fieldRestDays").classList.toggle("hidden", !showRest);
+      document.getElementById("fieldStartShift").classList.toggle("hidden", !showStartShift);
+      document.getElementById("field3x8Order").classList.toggle("hidden", p !== "3x8");
+      document.getElementById("fieldVsdMode").classList.toggle("hidden", p !== "vsd");
+      document.getElementById("fieldWeMode").classList.toggle("hidden", p !== "we");
+      document.getElementById("fieldSeasonStart").classList.toggle("hidden", p !== "vsd_we_6m");
+
+      const hasRep = state.calStartCycle !== "none";
+      document.getElementById("calFilterRow").classList.toggle("hidden", !hasRep);
+      document.getElementById("calDisplayMode").style.visibility = hasRep ? "visible" : "hidden";
+    }
+
     function renderCalendar() {
       document.getElementById("calStartDate").value = state.calStartDate;
       document.getElementById("calRestDays").value = String(state.calRestDays);
       document.getElementById("calStartCycle").value = String(state.calStartCycle);
       document.getElementById("calShiftPattern").value = state.calShiftPattern;
       document.getElementById("calStartShift").value = String(state.calStartShift);
+      document.getElementById("cal3x8Order").value = state.cal3x8Order;
+      document.getElementById("calVsdMode").value = state.calVsdMode;
+      document.getElementById("calWeMode").value = state.calWeMode;
+      document.getElementById("calSeasonVsdStart").value = String(state.calSeasonVsdStart);
+
+      updateSettingsVisibility();
 
       document.getElementById("calSettingsPanel").classList.toggle("open", calSettingsOpen);
       document.getElementById("calSettingsToggle").classList.toggle("open", calSettingsOpen);
@@ -1600,25 +1813,30 @@
         const isSelected = iso === calSelectedISO;
         const hasNote = Boolean(state.notes && state.notes[iso] && state.notes[iso].trim());
 
-        let tagHtml = `<span class="cal-tag cal-tag-rest">Repos</span>`;
+        let tagHtml = "";
         let shiftHtml = "";
         let filteredOut = false;
 
-        if (!info.isRest) {
-          const firstPoste = info.postes[0];
-          if (state.calFilter !== "Tous" && firstPoste !== state.calFilter) {
-            filteredOut = true;
-          }
+        if (info.isRest) {
+          tagHtml = `<span class="cal-tag cal-tag-rest">Repos</span>`;
+        } else {
           if (info.shift) {
-            shiftHtml = `<span class="shift-badge shift-${info.shift.code}">${info.shift.code}</span>`;
+            const bigClass = info.repInfo ? "" : "big";
+            shiftHtml = `<span class="shift-badge ${bigClass} ${info.shift.cls}">${info.shift.code}</span>`;
           }
-          if (state.calDisplayMode === "first") {
-            tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">${SHORT_NAME[firstPoste]}</span>`;
-          } else if (state.calDisplayMode === "order") {
-            const orderTxt = info.postes.map(p => INITIAL[p]).join("·");
-            tagHtml = `<span class="cal-tag order-mode cal-tag-${firstPoste}">${orderTxt}</span>`;
-          } else {
-            tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">C${info.cycle + 1}·J${info.day + 1}</span>`;
+          if (info.repInfo) {
+            const firstPoste = info.repInfo.postes[0];
+            if (state.calFilter !== "Tous" && firstPoste !== state.calFilter) {
+              filteredOut = true;
+            }
+            if (state.calDisplayMode === "first") {
+              tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">${SHORT_NAME[firstPoste]}</span>`;
+            } else if (state.calDisplayMode === "order") {
+              const orderTxt = info.repInfo.postes.map(p => INITIAL[p]).join("·");
+              tagHtml = `<span class="cal-tag order-mode cal-tag-${firstPoste}">${orderTxt}</span>`;
+            } else {
+              tagHtml = `<span class="cal-tag cal-tag-${firstPoste}">C${info.repInfo.cycle + 1}·J${info.repInfo.day + 1}</span>`;
+            }
           }
         }
 
@@ -1664,7 +1882,7 @@
       const existingNote = (state.notes && state.notes[calSelectedISO]) ? state.notes[calSelectedISO] : "";
 
       const shiftBadge = info.shift
-        ? `<span class="shift-pill-lg shift-${info.shift.code}">${info.shift.label}</span>`
+        ? `<span class="shift-pill-lg ${info.shift.cls}">${info.shift.label}</span>`
         : "";
 
       let bodyHtml = "";
@@ -1678,18 +1896,18 @@
             ${shiftBadge}
           </div>
         `;
-      } else {
-        const cycleObj = CYCLES[info.cycle];
+      } else if (info.repInfo) {
+        const cycleObj = CYCLES[info.repInfo.cycle];
         bodyHtml = `
           <div class="cal-detail-header">
             <div>
               <div class="cal-detail-title">${dateLabel}</div>
-              <div class="cal-detail-sub">${cycleObj.name} (${cycleObj.startLabel}) · Jour ${info.day + 1}</div>
+              <div class="cal-detail-sub">${cycleObj.name} (${cycleObj.startLabel}) · Jour ${info.repInfo.day + 1}</div>
             </div>
             ${shiftBadge}
           </div>
           <div class="cal-detail-list">
-            ${info.postes.map((p, i) => `
+            ${info.repInfo.postes.map((p, i) => `
               <div class="cal-detail-item">
                 <small>Remp. ${i + 1}</small>
                 <strong class="tag-${p}">${p}</strong>
@@ -1697,6 +1915,16 @@
             `).join("")}
           </div>
           <button class="secondary-btn" id="openInSuiviBtn">Ouvrir ce jour dans le suivi</button>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="cal-detail-header">
+            <div>
+              <div class="cal-detail-title">${dateLabel}</div>
+              <div class="cal-detail-sub">Journée travaillée (sans remplacements)</div>
+            </div>
+            ${shiftBadge}
+          </div>
         `;
       }
 
@@ -1721,10 +1949,10 @@
       `;
 
       const openBtn = document.getElementById("openInSuiviBtn");
-      if (openBtn) {
+      if (openBtn && info.repInfo) {
         openBtn.addEventListener("click", () => {
-          state.cycle = info.cycle;
-          state.day = info.day;
+          state.cycle = info.repInfo.cycle;
+          state.day = info.repInfo.day;
           activeTab = "suivi";
           saveState();
           render();
@@ -1867,36 +2095,24 @@
       });
     });
 
-    document.getElementById("calStartDate").addEventListener("change", (e) => {
-      if (!e.target.value) return;
-      state.calStartDate = e.target.value;
-      saveState();
-      renderCalendar();
-    });
+    const bindSetting = (id, key, isNum = false) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        if (id === "calStartDate" && !e.target.value) return;
+        state[key] = isNum ? Number(e.target.value) : e.target.value;
+        saveState();
+        renderCalendar();
+      });
+    };
 
-    document.getElementById("calRestDays").addEventListener("change", (e) => {
-      state.calRestDays = Number(e.target.value);
-      saveState();
-      renderCalendar();
-    });
-
-    document.getElementById("calStartCycle").addEventListener("change", (e) => {
-      state.calStartCycle = Number(e.target.value);
-      saveState();
-      renderCalendar();
-    });
-
-    document.getElementById("calShiftPattern").addEventListener("change", (e) => {
-      state.calShiftPattern = e.target.value;
-      saveState();
-      renderCalendar();
-    });
-
-    document.getElementById("calStartShift").addEventListener("change", (e) => {
-      state.calStartShift = Number(e.target.value);
-      saveState();
-      renderCalendar();
-    });
+    bindSetting("calStartDate", "calStartDate", false);
+    bindSetting("calRestDays", "calRestDays", true);
+    bindSetting("calStartCycle", "calStartCycle", false);
+    bindSetting("calShiftPattern", "calShiftPattern", false);
+    bindSetting("calStartShift", "calStartShift", true);
+    bindSetting("cal3x8Order", "cal3x8Order", false);
+    bindSetting("calVsdMode", "calVsdMode", false);
+    bindSetting("calWeMode", "calWeMode", false);
+    bindSetting("calSeasonVsdStart", "calSeasonVsdStart", true);
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       calViewMonth--;
@@ -1948,7 +2164,7 @@ ${msg}`;
       } else if (DEV_EMAIL) {
         window.location.href = `mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Support App Remplacements")}&body=${encodeURIComponent(fullText)}`;
       } else {
-        showToast("Contact hermanos non configuré (Crisp/Tawk.to ou WhatsApp)");
+        showToast("Contact hermanos non configuré");
         return;
       }
       document.getElementById("savMessage").value = "";
